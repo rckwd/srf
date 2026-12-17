@@ -193,7 +193,7 @@
                     android:layout_height="40dp"
                     android:layout_marginTop="6dp"
                     android:backgroundTint="#2563EB"
-                    android:text="TES SUARA EKSPEDISI (J&T)"
+                    android:text="TES SUARA EKSPEDISI (J&amp;T)"
                     android:textColor="#FFFFFF"
                     android:textSize="11sp" />
             </LinearLayout>
