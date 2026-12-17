@@ -252,8 +252,10 @@ class MainActivity : AppCompatActivity() {
             val limit = minOf(n, 10)
             for (i in n - 1 downTo n - limit) {
                 val o = arr.getJSONObject(i)
-                sb.append("• ${o.optString("resi")} (${o.optString("marketplace")} / ${o.optString("mode", "KIRIM")})
-")
+                sb.append("• ").append(o.optString("resi"))
+                    .append(" (").append(o.optString("marketplace"))
+                    .append(" / ").append(o.optString("mode", "KIRIM"))
+                    .append(")\n")
             }
             tvDashRecent.text = sb.toString().trim()
         } else {
