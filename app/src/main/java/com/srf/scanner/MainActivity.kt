@@ -14,6 +14,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
@@ -35,14 +36,34 @@ class MainActivity : AppCompatActivity() {
     private lateinit var settings: SettingsManager
     private lateinit var tts: TtsManager
     private lateinit var previewView: PreviewView
+    private lateinit var tvHeaderTitle: TextView
     private lateinit var tvMarketplaceBanner: TextView
     private lateinit var tvStatusPill: TextView
+    private lateinit var tvResultTitle: TextView
+    private lateinit var tvResultSub: TextView
+    private lateinit var tvStat1: TextView
+    private lateinit var tvStat2: TextView
+    private lateinit var tvStat3: TextView
+    private lateinit var tvDashSummary: TextView
+    private lateinit var tvDashRecent: TextView
     private lateinit var btnSync: Button
+    private lateinit var btnFlash: Button
+    private lateinit var btnCamToggle: Button
+    private lateinit var btnActionQueue: Button
+    private lateinit var navDashboard: Button
+    private lateinit var navKirim: Button
+    private lateinit var navRetur: Button
+    private lateinit var navSettings: Button
     private lateinit var scannerContainer: View
+    private lateinit var dashboardContainer: View
     private lateinit var settingsContainer: View
 
     private val cameraExecutor = Executors.newSingleThreadExecutor()
     private val netExecutor = Executors.newSingleThreadExecutor()
+    private var camera: Camera? = null
+    private var flashOn = false
+    private var cameraEnabled = true
+    private var currentMode = "KIRIM"
     private var lastScanCode = ""
     private var lastScanTime = 0L
     private val queuePrefs by lazy { getSharedPreferences("srf_queue_db", MODE_PRIVATE) }
@@ -55,10 +76,26 @@ class MainActivity : AppCompatActivity() {
         tts = TtsManager(this)
 
         previewView = findViewById(R.id.previewView)
+        tvHeaderTitle = findViewById(R.id.tvHeaderTitle)
         tvMarketplaceBanner = findViewById(R.id.tvMarketplaceBanner)
         tvStatusPill = findViewById(R.id.tvStatusPill)
+        tvResultTitle = findViewById(R.id.tvResultTitle)
+        tvResultSub = findViewById(R.id.tvResultSub)
+        tvStat1 = findViewById(R.id.tvStat1)
+        tvStat2 = findViewById(R.id.tvStat2)
+        tvStat3 = findViewById(R.id.tvStat3)
+        tvDashSummary = findViewById(R.id.tvDashSummary)
+        tvDashRecent = findViewById(R.id.tvDashRecent)
         btnSync = findViewById(R.id.btnSync)
+        btnFlash = findViewById(R.id.btnFlash)
+        btnCamToggle = findViewById(R.id.btnCamToggle)
+        btnActionQueue = findViewById(R.id.btnActionQueue)
+        navDashboard = findViewById(R.id.navDashboard)
+        navKirim = findViewById(R.id.navKirim)
+        navRetur = findViewById(R.id.navRetur)
+        navSettings = findViewById(R.id.navSettings)
         scannerContainer = findViewById(R.id.scannerContainer)
+        dashboardContainer = findViewById(R.id.dashboardContainer)
         settingsContainer = findViewById(R.id.settingsContainer)
 
         val cbShopee = findViewById<CheckBox>(R.id.cbShopee)
@@ -74,16 +111,39 @@ class MainActivity : AppCompatActivity() {
         etDeviceName.setText(settings.deviceName)
 
         updateMarketplaceBanner()
-        refreshSyncButton()
+        refreshCounters()
 
-        findViewById<Button>(R.id.navKirim).setOnClickListener {
-            scannerContainer.visibility = View.VISIBLE
-            settingsContainer.visibility = View.GONE
+        navDashboard.setOnClickListener { switchTab("DASHBOARD") }
+        navKirim.setOnClickListener { switchTab("KIRIM") }
+        navRetur.setOnClickListener { switchTab("RETUR") }
+        navSettings.setOnClickListener { switchTab("SETTINGS") }
+
+        btnFlash.setOnClickListener {
+            flashOn = !flashOn
+            camera?.cameraControl?.enableTorch(flashOn)
+            btnFlash.text = if (flashOn) "FLASH ON" else "FLASH"
         }
 
-        findViewById<Button>(R.id.navSettings).setOnClickListener {
-            scannerContainer.visibility = View.GONE
-            settingsContainer.visibility = View.VISIBLE
+        btnCamToggle.setOnClickListener {
+            cameraEnabled = !cameraEnabled
+            btnCamToggle.text = if (cameraEnabled) "KAMERA ON" else "KAMERA OFF"
+            btnCamToggle.setBackgroundColor(Color.parseColor(if (cameraEnabled) "#16A34A" else "#64748B"))
+        }
+
+        findViewById<Button>(R.id.btnActionPull).setOnClickListener { syncQueueToEndpoint() }
+        btnSync.setOnClickListener { syncQueueToEndpoint() }
+
+        findViewById<Button>(R.id.btnActionClear).setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Hapus Antrean?")
+                .setMessage("Semua resi yang belum disinkronkan akan dihapus dari HP.")
+                .setPositiveButton("HAPUS") { _, _ ->
+                    queuePrefs.edit().putString("pending_items", "[]").apply()
+                    refreshCounters()
+                    Toast.makeText(this, "Antrean dibersihkan", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("BATAL", null)
+                .show()
         }
 
         findViewById<Button>(R.id.btnSaveSettings).setOnClickListener {
@@ -121,10 +181,6 @@ class MainActivity : AppCompatActivity() {
                 .show()
         }
 
-        btnSync.setOnClickListener {
-            syncQueueToEndpoint()
-        }
-
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             startCamera()
         } else {
@@ -132,9 +188,77 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun refreshSyncButton() {
+    private fun switchTab(tab: String) {
+        val activeBg = Color.parseColor("#EFF6FF")
+        val activeTxt = Color.parseColor("#163788")
+        val idleBg = Color.parseColor("#FFFFFF")
+        val idleTxt = Color.parseColor("#64748B")
+
+        listOf(navDashboard, navKirim, navRetur, navSettings).forEach {
+            it.setBackgroundColor(idleBg)
+            it.setTextColor(idleTxt)
+        }
+
+        when (tab) {
+            "DASHBOARD" -> {
+                navDashboard.setBackgroundColor(activeBg)
+                navDashboard.setTextColor(activeTxt)
+                tvHeaderTitle.text = "SRF V4 • DASHBOARD"
+                dashboardContainer.visibility = View.VISIBLE
+                scannerContainer.visibility = View.GONE
+                settingsContainer.visibility = View.GONE
+                refreshCounters()
+            }
+            "KIRIM" -> {
+                currentMode = "KIRIM"
+                navKirim.setBackgroundColor(activeBg)
+                navKirim.setTextColor(activeTxt)
+                tvHeaderTitle.text = "SRF V4 • SCAN KIRIM"
+                tvStatusPill.text = "●  Arahkan kamera ke barcode resi"
+                scannerContainer.visibility = View.VISIBLE
+                dashboardContainer.visibility = View.GONE
+                settingsContainer.visibility = View.GONE
+            }
+            "RETUR" -> {
+                currentMode = "RETUR"
+                navRetur.setBackgroundColor(activeBg)
+                navRetur.setTextColor(activeTxt)
+                tvHeaderTitle.text = "SRF V4 • SCAN RETUR"
+                tvStatusPill.text = "●  Arahkan kamera ke barcode retur"
+                scannerContainer.visibility = View.VISIBLE
+                dashboardContainer.visibility = View.GONE
+                settingsContainer.visibility = View.GONE
+            }
+            "SETTINGS" -> {
+                navSettings.setBackgroundColor(activeBg)
+                navSettings.setTextColor(activeTxt)
+                tvHeaderTitle.text = "SRF V4 • PENGATURAN"
+                settingsContainer.visibility = View.VISIBLE
+                scannerContainer.visibility = View.GONE
+                dashboardContainer.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun refreshCounters() {
         val arr = JSONArray(queuePrefs.getString("pending_items", "[]") ?: "[]")
-        btnSync.text = "SYNC (${arr.length()})"
+        val n = arr.length()
+        btnSync.text = "SYNC ($n)"
+        btnActionQueue.text = "ANTREAN: $n"
+        tvStat3.text = "Antrean: $n"
+        tvDashSummary.text = "Total antrean menunggu sinkronisasi: $n resi"
+        if (n > 0) {
+            val sb = StringBuilder()
+            val limit = minOf(n, 10)
+            for (i in n - 1 downTo n - limit) {
+                val o = arr.getJSONObject(i)
+                sb.append("• ${o.optString("resi")} (${o.optString("marketplace")} / ${o.optString("mode", "KIRIM")})
+")
+            }
+            tvDashRecent.text = sb.toString().trim()
+        } else {
+            tvDashRecent.text = "Belum ada antrean scan lokal."
+        }
     }
 
     private fun updateMarketplaceBanner() {
@@ -154,7 +278,7 @@ class MainActivity : AppCompatActivity() {
         return when {
             u.startsWith("SPX") -> "SHOPEE"
             u.startsWith("LEX") || u.startsWith("LXAD") -> "LAZADA"
-            u.startsWith("TT") || u.startsWith("ZX") -> "TIKTOK"
+            u.startsWith("TT") || u.startsWith("ZX") || u.startsWith("JY") -> "TIKTOK"
             else -> "SHOPEE"
         }
     }
@@ -162,7 +286,7 @@ class MainActivity : AppCompatActivity() {
     private fun detectCourier(resi: String): String {
         val u = resi.uppercase()
         return when {
-            u.startsWith("JP") || u.startsWith("JT") -> "J&T"
+            u.startsWith("JP") || u.startsWith("JT") || u.startsWith("JY") -> "J&T"
             u.startsWith("JNE") -> "JNE"
             u.startsWith("SPX") -> "SPX"
             u.startsWith("LEX") || u.startsWith("LXAD") -> "LEX"
@@ -172,6 +296,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleScannedResi(raw: String) {
+        if (!cameraEnabled) return
         val resi = raw.trim().uppercase()
         if (resi.length < 5) return
         val now = System.currentTimeMillis()
@@ -180,8 +305,11 @@ class MainActivity : AppCompatActivity() {
         lastScanTime = now
 
         val mp = detectMarketplace(resi)
-        if (!settings.isMarketplaceAllowed(mp)) {
-            tvStatusPill.text = "Ditolak Filter ($mp): $resi"
+        if (currentMode == "KIRIM" && !settings.isMarketplaceAllowed(mp)) {
+            tvStatusPill.text = "●  Ditolak Filter ($mp): $resi"
+            tvResultTitle.text = "DITOLAK: $resi ($mp)"
+            tvResultTitle.setTextColor(Color.parseColor("#DC2626"))
+            tvResultSub.text = "Filter marketplace $mp sedang nonaktif"
             vibrate(250)
             tts.speak("Salah marketplace, resi ditolak")
             return
@@ -193,14 +321,18 @@ class MainActivity : AppCompatActivity() {
             put("resi", resi)
             put("marketplace", mp)
             put("courier", courier)
+            put("mode", currentMode)
             put("device", settings.deviceName)
             put("timestamp", now)
         }
         arr.put(obj)
         queuePrefs.edit().putString("pending_items", arr.toString()).apply()
-        refreshSyncButton()
+        refreshCounters()
 
-        tvStatusPill.text = "Tercatat: $resi ($courier)"
+        tvStatusPill.text = "●  Tercatat: $resi"
+        tvResultTitle.text = "TERCATAT: $resi • $mp"
+        tvResultTitle.setTextColor(Color.parseColor("#0F172A"))
+        tvResultSub.text = "Mode: $currentMode  |  Ekspedisi: $courier  |  Masuk antrean lokal"
         vibrate(70)
         tts.speakCourierOnly(courier)
     }
@@ -252,10 +384,10 @@ class MainActivity : AppCompatActivity() {
                 btnSync.isEnabled = true
                 if (ok) {
                     queuePrefs.edit().putString("pending_items", "[]").apply()
-                    refreshSyncButton()
+                    refreshCounters()
                     Toast.makeText(this, "Sinkronisasi berhasil", Toast.LENGTH_SHORT).show()
                 } else {
-                    refreshSyncButton()
+                    refreshCounters()
                     Toast.makeText(this, "Gagal kirim ke endpoint, antrean tetap disimpan", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -281,7 +413,7 @@ class MainActivity : AppCompatActivity() {
 
             analysis.setAnalyzer(cameraExecutor) { imageProxy ->
                 val mediaImage = imageProxy.image
-                if (mediaImage != null) {
+                if (mediaImage != null && cameraEnabled) {
                     val image = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
                     scanner.process(image)
                         .addOnSuccessListener { barcodes ->
@@ -301,7 +433,7 @@ class MainActivity : AppCompatActivity() {
 
             try {
                 cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                camera = cameraProvider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             } catch (_: Exception) {}
         }, ContextCompat.getMainExecutor(this))
     }

@@ -2,17 +2,17 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFC"
+    android:background="#F1F5F9"
     android:orientation="vertical">
 
-    <!-- Top Header Biru SRF -->
+    <!-- 1. TOP HEADER BIRU SRF -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:background="#163788"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="14dp">
+        android:paddingHorizontal="10dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -21,97 +21,325 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tvHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="SRF SCANNER PRO"
+                android:text="SRF V4 • SCAN KIRIM"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="V1.0 Debug • Siap"
+                android:text="Siap memindai..."
                 android:textColor="#CBD5E1"
                 android:textSize="10sp" />
         </LinearLayout>
 
         <Button
+            android:id="@+id/btnFlash"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="#1E40AF"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="FLASH"
+            android:textColor="#FFFFFF"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnCamToggle"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginEnd="4dp"
+            android:backgroundTint="#16A34A"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
+            android:text="KAMERA ON"
+            android:textColor="#FFFFFF"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <Button
             android:id="@+id/btnSync"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="30dp"
             android:backgroundTint="#F59E0B"
+            android:minWidth="0dp"
+            android:paddingHorizontal="10dp"
             android:text="SYNC (0)"
             android:textColor="#0F172A"
-            android:textSize="10sp"
+            android:textSize="9sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Banner Marketplace Aktif -->
+    <!-- 2. BANNER MARKETPLACE AKTIF -->
     <TextView
         android:id="@+id/tvMarketplaceBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#FFFFFF"
         android:gravity="center"
-        android:paddingVertical="6dp"
+        android:paddingVertical="5dp"
         android:text="MARKETPLACE AKTIF: SHOPEE • TIKTOK • LAZADA"
         android:textColor="#163788"
         android:textSize="10sp"
         android:textStyle="bold" />
 
-    <!-- Kontainer Utama -->
+    <!-- 3. KONTEN UTAMA -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- View Scanner -->
-        <FrameLayout
+        <!-- A. VIEW SCANNER (KIRIM / RETUR) -->
+        <LinearLayout
             android:id="@+id/scannerContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#090D16">
+            android:orientation="vertical">
 
-            <androidx.camera.view.PreviewView
-                android:id="@+id/previewView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <TextView
-                android:id="@+id/tvStatusPill"
+            <!-- 3 Kartu Ringkasan -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="12dp"
+                android:orientation="horizontal"
+                android:padding="8dp">
+
+                <TextView
+                    android:id="@+id/tvStat1"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_white"
+                    android:gravity="center"
+                    android:text="Dicetak: 0"
+                    android:textColor="#163788"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvStat2"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginHorizontal="2dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_white"
+                    android:gravity="center"
+                    android:text="Batal: 0"
+                    android:textColor="#DC2626"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvStat3"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_white"
+                    android:gravity="center"
+                    android:text="Antrean: 0"
+                    android:textColor="#D97706"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Area Kamera dengan Bingkai & Laser -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:background="#090D16">
+
+                <androidx.camera.view.PreviewView
+                    android:id="@+id/previewView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <!-- Pil Status di Atas Kamera -->
+                <TextView
+                    android:id="@+id/tvStatusPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_status_pill"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="8dp"
+                    android:text="●  Arahkan kamera ke barcode resi"
+                    android:textColor="#F8FAFC"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Kotak Bidik Target Barcode -->
+                <FrameLayout
+                    android:layout_width="260dp"
+                    android:layout_height="135dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_scan_frame">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="2dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginHorizontal="10dp"
+                        android:background="#38BDF8" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <!-- Panel Hasil Scan Putih & Tombol Cepat -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:background="#FFFFFF"
-                android:padding="10dp"
-                android:text="Arahkan kamera ke barcode resi"
-                android:textColor="#0F172A"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:orientation="vertical"
+                android:padding="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_result_card"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <TextView
+                        android:id="@+id/tvResultTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="BELUM ADA SCAN"
+                        android:textColor="#0F172A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvResultSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Arahkan kamera ke label resi atau tekan MANUAL"
+                        android:textColor="#64748B"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnActionPull"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#1D4ED8"
+                        android:padding="0dp"
+                        android:text="SYNC"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnActionQueue"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#1E293B"
+                        android:padding="0dp"
+                        android:text="ANTREAN: 0"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnActionClear"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#D97706"
+                        android:padding="0dp"
+                        android:text="HAPUS"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnManualTest"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="#7C3AED"
+                        android:padding="0dp"
+                        android:text="MANUAL"
+                        android:textColor="#FFFFFF"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- B. VIEW DASHBOARD -->
+        <ScrollView
+            android:id="@+id/dashboardContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#F1F5F9"
+            android:padding="12dp"
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:background="#CC0F172A"
-                android:gravity="center"
-                android:orientation="horizontal"
-                android:padding="8dp">
+                android:orientation="vertical">
 
-                <Button
-                    android:id="@+id/btnManualTest"
+                <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:backgroundTint="#163788"
-                    android:text="INPUT MANUAL"
-                    android:textColor="#FFFFFF"
-                    android:textSize="10sp" />
-            </LinearLayout>
-        </FrameLayout>
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="RINGKASAN SCAN LOKAL"
+                    android:textColor="#163788"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
-        <!-- View Pengaturan -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_white"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/tvDashSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Total antrean menunggu sinkronisasi: 0 resi"
+                        android:textColor="#0F172A"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvDashRecent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Belum ada riwayat scan hari ini."
+                        android:textColor="#475569"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- C. VIEW PENGATURAN -->
         <ScrollView
             android:id="@+id/settingsContainer"
             android:layout_width="match_parent"
@@ -123,7 +351,9 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:background="@drawable/bg_card_white"
+                android:orientation="vertical"
+                android:padding="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -200,13 +430,26 @@
         </ScrollView>
     </FrameLayout>
 
-    <!-- Bottom Nav -->
+    <!-- 4. BOTTOM NAVIGATION 4 TAB -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="56dp"
         android:background="#FFFFFF"
+        android:elevation="6dp"
         android:orientation="horizontal"
         android:padding="4dp">
+
+        <Button
+            android:id="@+id/navDashboard"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:backgroundTint="#FFFFFF"
+            android:padding="0dp"
+            android:text="DASHBOARD"
+            android:textColor="#64748B"
+            android:textSize="9sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/navKirim"
@@ -214,9 +457,22 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:backgroundTint="#EFF6FF"
+            android:padding="0dp"
             android:text="SCAN KIRIM"
             android:textColor="#163788"
-            android:textSize="10sp"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/navRetur"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:backgroundTint="#FFFFFF"
+            android:padding="0dp"
+            android:text="SCAN RETUR"
+            android:textColor="#64748B"
+            android:textSize="9sp"
             android:textStyle="bold" />
 
         <Button
@@ -225,9 +481,10 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:backgroundTint="#FFFFFF"
+            android:padding="0dp"
             android:text="PENGATURAN"
             android:textColor="#64748B"
-            android:textSize="10sp"
+            android:textSize="9sp"
             android:textStyle="bold" />
     </LinearLayout>
 
