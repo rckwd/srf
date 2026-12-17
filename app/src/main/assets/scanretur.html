@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SRF • Scan Retur</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+button{font:inherit}
+.header{height:52px;flex-shrink:0;background:#111827;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 8px;border-bottom:1px solid #1f2937;z-index:100}
+.header-left,.header-actions{display:flex;align-items:center;gap:4px}
+.nav-btn{border:0;background:#374151;color:#fff;border-radius:8px;padding:7px 8px;font-size:10px;font-weight:900;text-decoration:none}
+.header-title{font-size:12px;font-weight:900;white-space:nowrap}
+.header-btn{border:0;color:#fff;padding:7px 8px;border-radius:8px;font-size:9px;font-weight:900;white-space:nowrap}
+.camera-on{background:#16a34a}.camera-off{background:#dc2626}
+.flash-on{background:#f59e0b}.flash-off{background:#374151}
+.refresh-btn{background:#2563eb}
+.stats{height:44px;flex-shrink:0;background:#0f172a;color:#cbd5e1;display:flex;justify-content:space-around;align-items:center;border-bottom:1px solid #1e293b}
+.stat{font-size:10px;display:flex;align-items:center;gap:5px}
+.stat strong{color:#38bdf8;font-size:14px}
+.stat.bad strong{color:#f87171}.stat.warn strong{color:#fbbf24}
+.scanner{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
+#reader{position:absolute;inset:0;width:100%!important;height:100%!important}
+#reader video{width:100%!important;height:100%!important;object-fit:cover!important}
+#reader img,#reader__dashboard{display:none!important}
+.status-box{position:absolute;top:12px;left:12px;right:12px;z-index:20;background:rgba(15,23,42,.92);border:1px solid #1e293b;border-radius:12px;padding:11px 14px;display:flex;gap:10px;color:#fff;pointer-events:none}
+.status-box.st-green{background:rgba(20,83,45,.95);border:2px solid #22c55e}
+.status-box.st-multi{background:rgba(124,45,18,.96);border:2px solid #fb923c}
+.status-box.st-red{background:rgba(127,29,29,.96);border:2px solid #ef4444}
+.status-box.st-yellow{background:rgba(120,83,9,.96);border:2px solid #eab308}
+.lamp{width:12px;height:12px;min-width:12px;margin-top:3px;border-radius:50%;background:#facc15}
+.st-green .lamp{background:#4ade80}.st-red .lamp{background:#f87171}
+.status-body{min-width:0;flex:1}
+.status-text{font-size:13.5px;font-weight:900}
+.status-resi{font-size:17px;font-weight:900;margin-top:4px;overflow-wrap:anywhere}
+.status-produk{font-size:12.5px;font-weight:700;margin-top:4px;color:#e2e8f0}
+.status-qty{display:none;margin-top:8px;padding:7px 11px;border-radius:8px;background:#ea580c;color:#fff;font-size:13px;font-weight:900;text-align:center}
+.status-qty.show{display:block}
+.bottom-actions{position:absolute;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.bottom-btn{height:48px;border:0;border-radius:10px;color:#fff;background:rgba(30,41,59,.92);font-size:8.5px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bottom-btn.sync{background:#1d4ed8}.bottom-btn.queue{background:#334155}
+.bottom-btn.kembali{background:#b45309}.bottom-btn.gagal{background:#b91c1c}
+.bottom-btn.history{background:#0f766e}.bottom-btn.manual{background:#6d28d9}
+.count{display:inline-flex;min-width:18px;height:15px;padding:0 4px;align-items:center;justify-content:center;border-radius:8px;background:rgba(0,0,0,.35);font-size:9px}
+.modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.68);display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{width:100%;max-width:560px;max-height:86vh;background:#f8fafc;border-radius:18px 18px 0 0;overflow:hidden;display:flex;flex-direction:column}
+.sheet-head{background:#111827;color:#fff;padding:13px 15px;display:flex;align-items:center;justify-content:space-between}
+.sheet-close{border:0;background:#374151;color:#fff;border-radius:8px;padding:6px 10px;font-weight:900}
+.sheet-body{padding:12px;overflow:auto;color:#0f172a}
+.list{display:flex;flex-direction:column;gap:7px}.item{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px}
+.item-resi{font-size:13px;font-weight:900;word-break:break-all}.item-meta{font-size:11px;color:#64748b;margin-top:4px}
+.tag{display:inline-block;font-size:9px;font-weight:900;padding:2px 6px;border-radius:10px;background:#e2e8f0;color:#334155;margin-right:4px}
+.tag.qty{background:#ea580c;color:#fff}.tag.bad{background:#b91c1c;color:#fff}.tag.sheet{background:#0f766e;color:#fff}
+.empty{text-align:center;color:#94a3b8;padding:20px}
+.save-btn{width:100%;margin-top:12px;padding:12px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:900;cursor:pointer}
+#alertInfo{display:none;position:fixed;inset:0;z-index:300;background:#991b1b;color:#fff;padding:24px;flex-direction:column;justify-content:center;text-align:center}
+#alertInfo.show{display:flex}#alertInfo h2{font-size:34px;margin-bottom:8px}
+#alertInfo button{margin-top:22px;border:0;border-radius:12px;background:#fff;color:#991b1b;font-size:16px;font-weight:900;padding:16px}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-left">
+    <a href="index.html" class="nav-btn">MENU</a>
+    <a href="scankirim.html" class="nav-btn">KIRIM</a>
+  </div>
+  <div class="header-title">SCAN RETUR</div>
+  <div class="header-actions">
+    <button id="btnKamera" class="header-btn camera-off">CAM OFF</button>
+    <button id="btnSenter" class="header-btn flash-off" disabled>FLASH</button>
+    <button id="btnRefresh" class="header-btn refresh-btn">SYNC</button>
+  </div>
+</header>
+<div class="stats">
+  <div class="stat">Retur <strong id="sRetur">0</strong></div>
+  <div class="stat bad">Gagal/RTS <strong id="sGagal">0</strong></div>
+  <div class="stat warn">Antrean <strong id="sAntrean">0</strong></div>
+</div>
+<div class="scanner">
+  <div id="reader"></div>
+  <div id="statusBox" class="status-box">
+    <div class="lamp"></div>
+    <div class="status-body">
+      <div id="statusText" class="status-text">Kamera mati, scanner siap</div>
+      <div id="statusResi" class="status-resi"></div>
+      <div id="statusProduk" class="status-produk"></div>
+      <div id="statusQty" class="status-qty"></div>
+    </div>
+  </div>
+  <div class="bottom-actions">
+    <button id="btnSync" class="bottom-btn sync">TARIK<br>DATA</button>
+    <button class="bottom-btn queue" data-buka="antreanModal">ANTREAN<span class="count" id="cAntrean">0</span></button>
+    <button class="bottom-btn kembali" data-buka="batalModal">BATAL<span class="count" id="cBatal">0</span></button>
+    <button class="bottom-btn gagal" data-buka="gagalModal">GAGAL/RTS<span class="count" id="cGagal">0</span></button>
+    <button class="bottom-btn history" data-buka="riwayatModal">RIWAYAT<span class="count" id="cRiwayat">0</span></button>
+    <button class="bottom-btn manual" data-buka="manualModal">MANUAL</button>
+  </div>
+</div>
+<div id="antreanModal" class="modal"><div class="sheet"><div class="sheet-head"><b>ANTREAN RETUR</b><button class="sheet-close" data-tutup="antreanModal">TUTUP</button></div><div class="sheet-body"><div id="listAntrean" class="list"></div></div></div></div>
+<div id="batalModal" class="modal"><div class="sheet"><div class="sheet-head"><b>PAKET BATAL - BELUM KEMBALI</b><button class="sheet-close" data-tutup="batalModal">TUTUP</button></div><div class="sheet-body"><div id="listBatal" class="list"></div></div></div></div>
+<div id="gagalModal" class="modal"><div class="sheet"><div class="sheet-head"><b>PAKET GAGAL / RTS</b><button class="sheet-close" data-tutup="gagalModal">TUTUP</button></div><div class="sheet-body"><div id="listGagal" class="list"></div></div></div></div>
+<div id="riwayatModal" class="modal"><div class="sheet"><div class="sheet-head"><b>RIWAYAT RETUR HARI INI</b><button class="sheet-close" data-tutup="riwayatModal">TUTUP</button></div><div class="sheet-body"><div id="listRiwayat" class="list"></div></div></div></div>
+<div id="manualModal" class="modal"><div class="sheet"><div class="sheet-head"><b>INPUT RESI RETUR</b><button class="sheet-close" data-tutup="manualModal">TUTUP</button></div><div class="sheet-body"><textarea id="manualText" placeholder="Tempel atau ketik satu atau banyak resi..." style="width:100%;height:140px;padding:10px;border-radius:8px;border:1px solid #cbd5e1"></textarea><button id="btnProsesManual" class="save-btn">PROSES</button></div></div></div>
+<div id="alertInfo"><h2 id="alertJudul">PERHATIAN</h2><div id="alertPesan">Periksa paket.</div><div id="alertResi" style="font-size:22px;font-weight:900;margin-top:16px"></div><button id="alertOk">MENGERTI</button></div>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script>
+(() => {
+  const CFG = globalThis.SRF_SCAN_CONFIG || {};
+  const KEY = SRFLogic.STORAGE_KEY;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const hariIni = () => new Date().toLocaleDateString("sv-SE");
+  const jam = (iso) => { try { return iso ? new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""; } catch (e) { return ""; } };
+  const varian = (x) => [x.sku, [x.warna, x.size].filter(Boolean).join(" / ")].filter(Boolean).join(" • ");
+
+  let S = (() => {
+    const base = {
+      cfg: { url: CFG.APP_URL || "", kunci: CFG.KUNCI_API || "", perangkat: CFG.DEFAULT_PERANGKAT || "HP-PACKING", ekspedisiAktif: {}, soundMode: "pro" },
+      cache: { dicetak: [], batal: [], gagal: [], returPembeli: [], keluarHariIni: [], belumDicetak: [], transit: [], terkirim: [], selesai: [], paket: [], hariIni: { print: 0, keluar: 0, batal: 0, retur: 0 }, waktu: 0 },
+      antrean: [], riwayat: [], tanggal: hariIni()
+    };
+    try {
+      const p = JSON.parse(localStorage.getItem(KEY) || "{}");
+      return Object.assign(base, p, { cfg: Object.assign(base.cfg, p.cfg || {}), cache: Object.assign(base.cache, p.cache || {}) });
+    } catch (e) { return base; }
+  })();
+  if (S.tanggal !== hariIni()) { S.riwayat = []; S.tanggal = hariIni(); }
+  const simpan = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const getar = (ms) => { if (window.SRFNative && window.SRFNative.vibrate) window.SRFNative.vibrate(ms); else try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  function bicara(teks) {
+    if (!("speechSynthesis" in window) || !teks) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(SRFLogic.fonetikTeks(teks)); u.lang = "id-ID"; u.rate = 1.1; speechSynthesis.speak(u); } catch (e) {}
+  }
+
+  function render() {
+    const returHariIni = S.riwayat.filter((x) => x.jenis === "RETUR").length;
+    const gagalAktif = (S.cache.gagal || []).filter((x) => SRFLogic.ekspedisiAktif(x, S));
+    const batalAktif = SRFLogic.batalUntukScanRetur(S);
+    $("sRetur").textContent = returHariIni; $("sGagal").textContent = gagalAktif.length; $("sAntrean").textContent = S.antrean.length;
+    $("cAntrean").textContent = S.antrean.length; $("cBatal").textContent = batalAktif.length; $("cGagal").textContent = gagalAktif.length;
+    const antrean = S.antrean.slice().reverse();
+    $("listAntrean").innerHTML = antrean.length ? antrean.map((x) => `<div class="item"><div class="item-resi">${esc(x.resi)}</div><div class="item-meta"><span class="tag">RETUR</span>${esc(jam(x.waktu))}</div></div>`).join("") : `<div class="empty">Antrean kosong.</div>`;
+    $("listBatal").innerHTML = batalAktif.length ? batalAktif.map((x) => `<div class="item"><div class="item-resi">${esc(x.resi)}</div><div class="item-meta"><span class="tag bad">BELUM KEMBALI</span>${esc(x.alasan || "")}</div></div>`).join("") : `<div class="empty">Tidak ada paket batal yang perlu kembali.</div>`;
+    $("listGagal").innerHTML = gagalAktif.length ? gagalAktif.map((x) => `<div class="item"><div class="item-resi">${esc(x.resi)}</div><div class="item-meta"><span class="tag bad">GAGAL / RTS</span>${esc(x.alasan || "")}</div></div>`).join("") : `<div class="empty">Tidak ada paket gagal.</div>`;
+    const riwayat = S.riwayat.filter((x) => x.jenis === "RETUR").slice(-200).reverse();
+    $("cRiwayat").textContent = riwayat.length;
+    $("listRiwayat").innerHTML = riwayat.length ? riwayat.map((x) => `<div class="item"><div class="item-resi">${esc(x.resi)}</div><div class="item-meta"><span class="tag sheet">${esc(x.statusAsal || "RETUR")}</span>${esc(jam(x.waktu))}${Number(x.qty) > 1 ? `<span class="tag qty">ISI ${esc(x.qty)} PCS</span>` : ""}</div></div>`).join("") : `<div class="empty">Belum ada riwayat retur hari ini.</div>`;
+  }
+
+  let qr = null, jalan = false, senter = false, lastCode = "", lastTime = 0, sedangSync = false;
+
+  function prosesHasil(resi, res, autoSync = true) {
+    const qty = res.info ? Number(res.info.qty || 1) : 1;
+    const multi = res.tipe === "ok" && qty > 1;
+    $("statusBox").className = "status-box" + (res.tipe === "ok" ? (multi ? " st-multi" : " st-green") : res.tipe === "duplikat" ? " st-yellow" : " st-red");
+    $("statusText").textContent = res.pesan || "Periksa paket";
+    $("statusResi").textContent = resi;
+    $("statusProduk").textContent = res.info ? varian(res.info) : "";
+    $("statusQty").textContent = multi ? `ISI ${qty} PCS — CEK FISIK PAKET` : "";
+    $("statusQty").classList.toggle("show", multi);
+
+    const sm = S.cfg.soundMode || "pro";
+    if (res.tipe === "ok") {
+      if (multi) { SRFLogic.bunyiNative("multi", sm, [[1450, 0.14], [1050, 0.14]]); getar(250); }
+      else { SRFLogic.bunyiNative("ok", sm, [[2400, 0.09]]); getar(60); }
+      bicara(res.ucapan);
+      if (res.statusAsal === "BATAL") {
+        $("alertJudul").textContent = "PAKET BATAL"; $("alertPesan").textContent = "PAKET BATAL KEMBALI. CEK FISIK PAKET.";
+        $("alertResi").textContent = resi; $("alertInfo").classList.add("show");
+      }
+    } else {
+      SRFLogic.bunyiNative("error", sm, [[700, 0.12], [700, 0.12]]); getar(120); bicara(res.ucapan);
+    }
+
+    if (res.catat) {
+      const waktu = new Date().toISOString();
+      S.antrean.push({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 6), resi, jenis: "RETUR", waktu, statusAsal: res.statusAsal || "RETUR" });
+      S.riwayat.push({ resi, jenis: "RETUR", waktu, tipe: res.tipe, qty, statusAsal: res.statusAsal || "RETUR" });
+      simpan(); render();
+      if (autoSync && navigator.onLine) kirimAntrean();
+    }
+  }
+
+  function onScan(raw) {
+    const resi = SRFLogic.normalisasi(raw);
+    const now = Date.now();
+    if (!resi || (resi === lastCode && now - lastTime < 2200)) return;
+    lastCode = resi; lastTime = now;
+    prosesHasil(resi, SRFLogic.prosesRetur(resi, S), true);
+  }
+
+  async function kirimAntrean() {
+    if (sedangSync || !S.antrean.length || !navigator.onLine || !String(S.cfg.url || "").includes("/exec")) return;
+    sedangSync = true;
+    try {
+      const batch = S.antrean.slice(0, 200);
+      const r = await fetch(S.cfg.url, {
+        method: "POST", mode: "cors", redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ kunci: S.cfg.kunci || "", aksi: "scan", items: batch.map((x) => ({ resi: x.resi, jenis: x.jenis, waktu: x.waktu, perangkat: S.cfg.perangkat || "HP-PACKING" })) })
+      });
+      const j = await r.json();
+      if (r.ok && j && j.status !== "error") {
+        const ids = new Set(batch.map((x) => x.id));
+        S.antrean = S.antrean.filter((x) => !ids.has(x.id));
+        simpan(); render();
+      }
+    } catch (e) {} finally { sedangSync = false; }
+  }
+
+  async function tarikData() {
+    if (sedangSync || !navigator.onLine || !String(S.cfg.url || "").includes("/exec")) return;
+    await kirimAntrean();
+    sedangSync = true;
+    try {
+      const r = await fetch(S.cfg.url, {
+        method: "POST", mode: "cors", redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ kunci: S.cfg.kunci || "", aksi: "ambil_scanner", hari: 30, semua: true })
+      });
+      const j = await r.json();
+      if (r.ok && j && j.status !== "error") {
+        S.cache = SRFLogic.mergeCache(S.cache, j);
+        simpan(); render();
+      }
+    } catch (e) {} finally { sedangSync = false; }
+  }
+
+  $("btnKamera").onclick = async () => {
+    if (jalan) { try { await qr.stop(); } catch (e) {} jalan = false; $("btnKamera").textContent = "CAM OFF"; $("btnKamera").className = "header-btn camera-off"; $("btnSenter").disabled = true; return; }
+    qr = qr || new Html5Qrcode("reader", { verbose: false });
+    await qr.start({ facingMode: "environment" }, { fps: 12, qrbox: { width: 280, height: 140 } }, (t) => onScan(t), () => {});
+    jalan = true; $("btnKamera").textContent = "CAM ON"; $("btnKamera").className = "header-btn camera-on"; $("btnSenter").disabled = false;
+  };
+  $("btnSenter").onclick = async () => { if (!jalan) return; const t = qr.getRunningTrackCameraCapabilities().torchFeature(); if (t.isSupported()) { senter = !senter; await t.apply(senter); } };
+  $("btnSync").onclick = tarikData;
+  $("btnRefresh").onclick = tarikData;
+  $("alertOk").onclick = () => $("alertInfo").classList.remove("show");
+  document.querySelectorAll("[data-buka]").forEach((b) => (b.onclick = () => { $(b.dataset.buka).classList.add("open"); render(); }));
+  document.querySelectorAll("[data-tutup]").forEach((b) => (b.onclick = () => $(b.dataset.tutup).classList.remove("open")));
+  $("btnProsesManual").onclick = () => {
+    const lines = $("manualText").value.split(/[\r\n,;]+/).map((x) => SRFLogic.normalisasi(x)).filter(Boolean);
+    if (!lines.length) return;
+    lines.forEach((resi) => prosesHasil(resi, SRFLogic.prosesRetur(resi, S), false));
+    $("manualText").value = ""; $("manualModal").classList.remove("open"); simpan(); render();
+    if (navigator.onLine) kirimAntrean();
+  };
+  render(); tarikData();
+})();
+</script>
+</body>
+</html>

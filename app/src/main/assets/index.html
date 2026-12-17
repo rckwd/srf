@@ -1,938 +1,570 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SRF SCANNER PRO V1.0 — Mockup APK Murni</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>SRF V4 • Dashboard</title>
 <style>
-  * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: linear-gradient(135deg, #dbeafe 0%, #e2e8f0 50%, #cbd5e1 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px;
-    color: #0f172a;
-  }
-
-  /* Bingkai Smartphone */
-  .phone-frame {
-    width: 100%;
-    max-width: 412px;
-    height: min(860px, 96vh);
-    background: #f1f5f9;
-    border-radius: 38px;
-    border: 8px solid #1e293b;
-    box-shadow: 0 28px 65px rgba(15, 23, 42, 0.30), 0 0 0 1px rgba(15, 23, 42, 0.14);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-  }
-
-  /* Status Bar Android simulasi */
-  .android-status {
-    height: 24px;
-    background: #102a6e;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 18px;
-    font-size: 10px;
-    font-weight: 700;
-    color: #dbeafe;
-    flex-shrink: 0;
-  }
-
-  /* Progress Bar Tipis */
-  @keyframes loadingSweep {
-    0% { width: 0%; opacity: 1; }
-    65% { width: 85%; opacity: 1; }
-    100% { width: 100%; opacity: 0; }
-  }
-  .progress-active { animation: loadingSweep 0.5s ease-out forwards; }
-
-  /* Animasi Laser Scanner */
-  @keyframes scanLine {
-    0% { top: 8%; opacity: 0.75; }
-    50% { top: 88%; opacity: 1; }
-    100% { top: 8%; opacity: 0.75; }
-  }
-  .laser-green {
-    position: absolute; left: 6%; right: 6%; height: 3px;
-    background: #22c55e; box-shadow: 0 0 14px 3px rgba(34, 197, 94, 0.85);
-    border-radius: 99px; animation: scanLine 2.1s ease-in-out infinite;
-  }
-  .laser-orange {
-    position: absolute; left: 6%; right: 6%; height: 3px;
-    background: #f59e0b; box-shadow: 0 0 14px 3px rgba(245, 158, 11, 0.85);
-    border-radius: 99px; animation: scanLine 2.1s ease-in-out infinite;
-  }
-
-  /* Animasi Getar Visual */
-  @keyframes vibratePulse {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-4px); }
-    40% { transform: translateX(4px); }
-    60% { transform: translateX(-3px); }
-    80% { transform: translateX(3px); }
-  }
-  .vibrate-now { animation: vibratePulse 0.28s ease-in-out; }
-
-  /* Pop-in detail card */
-  @keyframes popIn {
-    0% { opacity: 0; transform: translateY(-8px) scale(0.97); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .pop-in { animation: popIn 0.2s ease-out forwards; }
-
-  /* Scrollbar halus */
-  .custom-scroll::-webkit-scrollbar { width: 4px; }
-  .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-  .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
-
-  /* Grid background untuk simulasi kamera */
-  .camera-sim-bg {
-    background:
-      radial-gradient(circle at center, rgba(30, 41, 59, 0.65) 0%, #090d16 84%),
-      repeating-linear-gradient(0deg, rgba(148,163,184,0.05) 0px, rgba(148,163,184,0.05) 1px, transparent 1px, transparent 22px),
-      repeating-linear-gradient(90deg, rgba(148,163,184,0.05) 0px, rgba(148,163,184,0.05) 1px, transparent 1px, transparent 22px);
-  }
-
-  /* Toggle Switch Android */
-  .sw-wrap { position: relative; display: inline-flex; width: 34px; height: 19px; flex-shrink: 0; }
-  .sw-wrap input { opacity: 0; width: 0; height: 0; }
-  .sw-slider {
-    position: absolute; cursor: pointer; inset: 0; background-color: #cbd5e1;
-    transition: .18s; border-radius: 99px;
-  }
-  .sw-slider:before {
-    position: absolute; content: ""; height: 13px; width: 13px; left: 3px; bottom: 3px;
-    background-color: white; transition: .18s; border-radius: 50%;
-    box-shadow: 0 1px 2px rgba(15,23,42,0.25);
-  }
-  .sw-wrap input:checked + .sw-slider { background-color: #1d4ed8; }
-  .sw-wrap input:checked + .sw-slider:before { transform: translateX(15px); }
-  .sw-wrap.sw-green input:checked + .sw-slider { background-color: #16a34a; }
-
-  /* Toast */
-  .toast-msg {
-    position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%);
-    background: #17388a; color: #fff; padding: 8px 14px; border-radius: 99px;
-    font-size: 10.5px; font-weight: 800; white-space: nowrap;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35); z-index: 70;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
-    max-width: 92%; overflow: hidden; text-overflow: ellipsis;
-  }
-  .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+:root[data-theme="dark"]{
+  --bg:#0b1120;--surface:#111827;--surface2:#0f172a;--border:#1e293b;--border2:#334155;
+  --text:#f8fafc;--muted:#94a3b8;--sub:#cbd5e1;--accent:#2563eb;--accent-soft:#172554;
+  --input-bg:#1e293b;--header-bg:rgba(11,17,32,.95);
+}
+:root[data-theme="light"]{
+  --bg:#f8fafc;--surface:#ffffff;--surface2:#f1f5f9;--border:#e2e8f0;--border2:#cbd5e1;
+  --text:#0f172a;--muted:#64748b;--sub:#334155;--accent:#1d4ed8;--accent-soft:#dbeafe;
+  --input-bg:#ffffff;--header-bg:rgba(248,250,252,.96);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+html,body{min-height:100%;background:var(--bg);color:var(--text)}
+body{padding:env(safe-area-inset-top) 12px calc(24px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;position:sticky;top:0;z-index:30;background:var(--header-bg);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand svg{width:28px;height:28px;border-radius:7px;flex-shrink:0}
+.brand-title{font-size:13.5px;font-weight:900;letter-spacing:.3px;white-space:nowrap}
+.brand-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;gap:5px;flex-shrink:0}
+.btn{border:0;border-radius:9px;padding:7px 9px;font-size:10.5px;font-weight:900;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.btn-sync{background:var(--accent)}
+.btn-sec{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+.nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.nav-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 12px;color:var(--text);text-decoration:none;display:flex;align-items:center;justify-content:space-between}
+.nav-card b{font-size:12px;display:block}
+.nav-card span{font-size:10px;color:var(--muted)}
+.nav-card.kirim{border-color:rgba(34,197,94,.45)}
+.nav-card.retur{border-color:rgba(20,184,166,.45)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px}
+.section-title{font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.meta-txt{font-size:10px;color:var(--muted)}
+.filter-box{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.filter-row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.flt{width:100%;background:var(--input-bg);color:var(--text);border:1px solid var(--border2);border-radius:9px;padding:7px 8px;font-size:11px;font-weight:700;outline:none}
+.platforms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pf-btn{border:1px solid var(--border);background:var(--surface);color:var(--sub);border-radius:10px;padding:8px 5px;font-size:10px;font-weight:800;cursor:pointer;text-align:center}
+.pf-btn.active{background:var(--accent);border-color:#3b82f6;color:#fff}
+.pf-btn small{display:block;font-size:9px;opacity:.85;margin-top:2px}
+.fisik-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.fk-btn{border:1px solid var(--border2);background:var(--surface);color:var(--sub);border-radius:9px;padding:7px 4px;font-size:9.5px;font-weight:900;cursor:pointer;text-align:center}
+.fk-btn.active{border-color:#38bdf8;background:var(--accent-soft);color:var(--text)}
+.fk-btn.belum.active{background:#dc2626;border-color:#ef4444;color:#fff}
+.fk-btn.sudah.active{background:#39ff14;border-color:#22c55e;color:#052e16}
+.status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.st-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:left;color:var(--text);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:66px}
+.st-card.active{border-color:#38bdf8;background:var(--accent-soft);box-shadow:0 0 0 1px #38bdf8}
+.st-name{font-size:10px;font-weight:800;color:var(--sub);line-height:1.2}
+.st-num{font-size:19px;font-weight:900;margin-top:4px;color:#38bdf8}
+.st-card.warn .st-num{color:#f59e0b}
+.st-card.ok .st-num{color:#16a34a}
+.st-card.bad .st-num{color:#ef4444}
+.st-card.purple .st-num{color:#a855f7}
+.panel{margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.panel-head{padding:10px 12px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel-title{font-size:12px;font-weight:900}
+.panel-tools{display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end;min-width:190px}
+.search{flex:1;max-width:220px;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:6px 9px;font-size:11px;outline:none}
+.copy-btn{border:0;background:#0ea5e9;color:#082f49;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap}
+.rows{padding:10px;display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto}
+.row-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px}
+.row-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.row-resi{font-size:12.5px;font-weight:900;word-break:break-all}
+.badge{font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;background:var(--surface);color:#38bdf8;white-space:nowrap;border:1px solid var(--border2)}
+.badge-belum{background:#dc2626 !important;color:#fff !important;border-color:#b91c1c !important}
+.badge-sudah{background:#39ff14 !important;color:#052e16 !important;border-color:#22c55e !important}
+.badge-strip{background:#475569 !important;color:#f8fafc !important;border-color:#64748b !important}
+.tgl-kosong{color:#ef4444;font-weight:900}
+.row-prod{font-size:11.5px;font-weight:700;margin-top:4px}
+.row-sub{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.empty{text-align:center;color:var(--muted);font-size:11.5px;padding:24px 12px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#16a34a;color:#fff;padding:8px 14px;border-radius:99px;font-size:11px;font-weight:900;display:none;z-index:100}
+.modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.68);display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{width:100%;max-width:560px;max-height:88vh;background:var(--surface);color:var(--text);border-radius:18px 18px 0 0;overflow:hidden;display:flex;flex-direction:column}
+.sheet-head{background:var(--surface2);padding:13px 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.sheet-close{border:0;background:#475569;color:#fff;border-radius:8px;padding:6px 10px;font-weight:900}
+.sheet-body{padding:12px;overflow:auto}
+.field-lbl{display:block;font-size:11px;font-weight:800;color:var(--sub);margin:10px 0 4px}
+.field-inp{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12.5px}
+.exp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px}
+.exp-item{display:flex;align-items:center;gap:6px;font-size:11.5px;background:var(--surface2);padding:7px 9px;border-radius:8px;border:1px solid var(--border)}
+.save-btn{width:100%;margin-top:14px;padding:12px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
-
-<div id="phoneFrame" class="phone-frame">
-  <!-- Android Top Status Bar -->
-  <div class="android-status">
-    <span id="clockText">11:23</span>
-    <div class="flex items-center gap-2">
-      <span>4G</span>
-      <span>100%</span>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg"><rect width="128" height="128" rx="26" fill="#17388a"/><polygon points="64,12 86,23 64,34 42,23" fill="#fcd34d"/><polygon points="42,23 64,34 64,54 42,43" fill="#f59e0b"/><polygon points="86,23 64,34 64,54 86,43" fill="#d97706"/><text x="64" y="75" text-anchor="middle" fill="#fff" font-family="Arial Black,sans-serif" font-size="25" font-weight="900">SRF</text><text x="64" y="92" text-anchor="middle" fill="#facc15" font-family="Arial Black,sans-serif" font-size="16" font-weight="900">V4</text><line x1="22" y1="104" x2="106" y2="104" stroke="#ef4444" stroke-width="4"/></svg>
+    <div>
+      <div class="brand-title">SRF V4 • DASHBOARD</div>
+      <div class="brand-sub" id="syncInfo">Offline siap</div>
     </div>
   </div>
-
-  <!-- 1. TOP HEADER (BIRU NAVY KHAS SRF) -->
-  <header class="h-[56px] flex-shrink-0 bg-[#17388a] border-b border-blue-900 flex items-center justify-between px-3 gap-2 z-30 shadow-md">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <!-- Logo SVG SRF V4 -->
-      <svg class="w-8 h-8 rounded-lg flex-shrink-0 shadow-sm border border-blue-300/25" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
-        <rect width="128" height="128" rx="26" fill="#1e3a8a"/>
-        <polygon points="64,12 86,23 64,34 42,23" fill="#fcd34d"/>
-        <polygon points="42,23 64,34 64,54 42,43" fill="#f59e0b"/>
-        <polygon points="86,23 64,34 64,54 86,43" fill="#d97706"/>
-        <text x="64" y="75" text-anchor="middle" fill="#fff" font-family="Arial Black,sans-serif" font-size="25" font-weight="900">SRF</text>
-        <text x="64" y="92" text-anchor="middle" fill="#facc15" font-family="Arial Black,sans-serif" font-size="16" font-weight="900">V4</text>
-        <line x1="22" y1="104" x2="106" y2="104" stroke="#ef4444" stroke-width="5"/>
-      </svg>
-      <div class="truncate">
-        <div class="text-[12.5px] font-black tracking-wide text-white truncate">SRF SCANNER PRO</div>
-        <div class="flex items-center gap-1.5 text-[9.5px] font-semibold text-blue-100">
-          <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block shadow-[0_0_6px_#4ade80]"></span>
-          <span id="topModeLabel">V1.0 Debug • Online</span>
-        </div>
-      </div>
-    </div>
-
-    <button onclick="syncAllData()" class="h-[30px] px-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 active:scale-95 transition flex items-center gap-1.5 text-[9.5px] font-black text-white">
-      <span id="queueBadgeHeader" class="hidden px-1.5 py-0.2 rounded-full bg-amber-400 text-[#0f172a] text-[8.5px]">0</span>
-      <span>SYNC</span>
-    </button>
-  </header>
-
-  <!-- 2. PROGRESS BAR TIPIS -->
-  <div class="h-[3px] w-full bg-[#e2e8f0] flex-shrink-0 overflow-hidden">
-    <div id="progressBar" class="h-full bg-[#2563eb] w-0"></div>
+  <div class="top-actions">
+    <button id="btnTheme" class="btn btn-sec" title="Ganti Tema">☀/🌙</button>
+    <button id="btnSet" class="btn btn-sec">SET</button>
+    <button id="btnSync" class="btn btn-sync">SYNC</button>
   </div>
+</header>
 
-  <!-- 3. MAIN CONTENT -->
-  <main class="flex-1 min-h-0 relative overflow-hidden bg-[#f1f5f9]">
-
-    <!-- ==================== TAB 1: DASHBOARD ==================== -->
-    <section id="tabDashboard" class="h-full overflow-y-auto custom-scroll p-3 pb-6">
-      <!-- Offline Queue Indicator -->
-      <div id="offlineQueueBanner" class="mb-2.5 p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
-          <div class="truncate">
-            <div class="text-[10.5px] font-black text-[#0f172a]">Status Antrean Offline</div>
-            <div id="queueSummaryText" class="text-[9.5px] text-[#64748b] font-medium">0 resi menunggu sinkronisasi</div>
-          </div>
-        </div>
-        <button onclick="syncAllData()" class="px-2.5 py-1 rounded-lg bg-[#2563eb] text-white text-[9px] font-black active:scale-95 transition">
-          KIRIM
-        </button>
-      </div>
-
-      <!-- Tombol Pintas Cepat -->
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        <button onclick="switchTab('KIRIM')" class="text-left p-2.5 rounded-xl bg-white border border-green-200 shadow-sm flex items-center justify-between active:scale-[0.98] transition">
-          <div>
-            <div class="text-[11px] font-black text-[#0f172a]">SCAN KIRIM</div>
-            <div class="text-[9px] text-[#64748b]">Filter aktif berlaku</div>
-          </div>
-          <span class="text-[#16a34a] font-black text-base">→</span>
-        </button>
-        <button onclick="switchTab('RETUR')" class="text-left p-2.5 rounded-xl bg-white border border-amber-200 shadow-sm flex items-center justify-between active:scale-[0.98] transition">
-          <div>
-            <div class="text-[11px] font-black text-[#0f172a]">SCAN RETUR</div>
-            <div class="text-[9px] text-[#64748b]">Gagal • Retur • Batal</div>
-          </div>
-          <span class="text-[#d97706] font-black text-base">→</span>
-        </button>
-      </div>
-
-      <!-- Quick Stats (5 Kartu) -->
-      <div class="text-[10px] font-extrabold tracking-wider text-[#64748b] uppercase mb-1.5">Ringkasan Paket</div>
-      <div class="grid grid-cols-3 gap-1.5 mb-1.5">
-        <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-          <div class="text-[9px] font-bold text-[#64748b]">Siap Kirim</div>
-          <div id="statSiap" class="text-[18px] font-black text-[#2563eb] mt-0.5">34</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-          <div class="text-[9px] font-bold text-[#64748b]">Keluar</div>
-          <div id="statKeluar" class="text-[18px] font-black text-[#16a34a] mt-0.5">41</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-          <div class="text-[9px] font-bold text-[#64748b]">Batal</div>
-          <div id="statBatal" class="text-[18px] font-black text-[#7c3aed] mt-0.5">5</div>
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-1.5 mb-3">
-        <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
-          <div class="text-[9.5px] font-bold text-[#64748b]">Retur Pembeli</div>
-          <div id="statRetur" class="text-[16px] font-black text-[#d97706]">5</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-between">
-          <div class="text-[9.5px] font-bold text-[#64748b]">Gagal Kirim (RTS)</div>
-          <div id="statGagal" class="text-[16px] font-black text-[#dc2626]">6</div>
-        </div>
-      </div>
-
-      <!-- Filter Channel Dashboard -->
-      <div class="flex items-center justify-between mb-1.5">
-        <span class="text-[10px] font-extrabold tracking-wider text-[#64748b] uppercase">Riwayat Scan Terbaru</span>
-        <span id="dashCountLabel" class="text-[9px] font-bold text-[#2563eb]">0 resi</span>
-      </div>
-      <div class="grid grid-cols-4 gap-1.5 mb-2.5" id="dashFilterBar">
-        <button onclick="setDashFilter('ALL')" data-ch="ALL" class="dash-ch-btn py-1.5 rounded-lg bg-[#17388a] text-white text-[9.5px] font-black border border-[#17388a]">Semua</button>
-        <button onclick="setDashFilter('TIKTOK')" data-ch="TIKTOK" class="dash-ch-btn py-1.5 rounded-lg bg-white text-[#334155] text-[9.5px] font-black border border-slate-200">TikTok</button>
-        <button onclick="setDashFilter('SHOPEE')" data-ch="SHOPEE" class="dash-ch-btn py-1.5 rounded-lg bg-white text-[#334155] text-[9.5px] font-black border border-slate-200">Shopee</button>
-        <button onclick="setDashFilter('LAZADA')" data-ch="LAZADA" class="dash-ch-btn py-1.5 rounded-lg bg-white text-[#334155] text-[9.5px] font-black border border-slate-200">Lazada</button>
-      </div>
-
-      <div id="historyList" class="flex flex-col gap-1.5"></div>
-    </section>
-
-    <!-- ==================== TAB 2: SCAN KIRIM ==================== -->
-    <section id="tabKirim" class="h-full hidden flex-col bg-[#f1f5f9]">
-      <!-- Indikator Marketplace Aktif (Wajib sesuai RPD) -->
-      <div id="activeMpBanner" class="px-3 py-1.5 bg-[#eff6ff] border-b border-blue-200 text-center flex-shrink-0 z-20">
-        <span id="activeMpText" class="text-[10px] font-black tracking-wide text-[#17388a]">MARKETPLACE AKTIF: SHOPEE • TIKTOK • LAZADA</span>
-      </div>
-
-      <!-- Dark Viewfinder Kamera -->
-      <div class="relative flex-1 min-h-[210px] camera-sim-bg flex items-center justify-center p-4 overflow-hidden">
-        <!-- Status Bar Melayang -->
-        <div class="absolute top-2.5 left-2.5 right-2.5 bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-2 z-20 shadow">
-          <span id="kirimLamp" class="w-2.5 h-2.5 rounded-full bg-[#16a34a] flex-shrink-0"></span>
-          <span id="kirimStatusText" class="text-[10.5px] font-bold text-[#0f172a] truncate">Kamera siap • Arahkan ke barcode resi</span>
-        </div>
-
-        <!-- Popup Card Hasil Scan -->
-        <div id="kirimDetailCard" class="hidden absolute top-[48px] left-2.5 right-2.5 rounded-xl bg-white p-2.5 shadow-2xl z-30 pop-in border-l-4"></div>
-
-        <!-- Reticle / Bingkai Laser -->
-        <div class="relative w-full max-w-[280px] h-[140px] rounded-2xl border-2 border-green-400/50 flex items-center justify-center">
-          <div class="absolute -top-0.5 -left-0.5 w-5 h-5 border-t-4 border-l-4 border-green-400 rounded-tl-xl"></div>
-          <div class="absolute -top-0.5 -right-0.5 w-5 h-5 border-t-4 border-r-4 border-green-400 rounded-tr-xl"></div>
-          <div class="absolute -bottom-0.5 -left-0.5 w-5 h-5 border-b-4 border-l-4 border-green-400 rounded-bl-xl"></div>
-          <div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 border-b-4 border-r-4 border-green-400 rounded-br-xl"></div>
-          <div class="opacity-25 flex items-center gap-[3px] h-12">
-            <div class="w-1 h-full bg-white"></div><div class="w-0.5 h-full bg-white"></div><div class="w-2 h-full bg-white"></div>
-            <div class="w-0.5 h-full bg-white"></div><div class="w-1.5 h-full bg-white"></div><div class="w-1 h-full bg-white"></div>
-            <div class="w-2.5 h-full bg-white"></div><div class="w-0.5 h-full bg-white"></div><div class="w-1 h-full bg-white"></div>
-            <div class="w-1.5 h-full bg-white"></div><div class="w-0.5 h-full bg-white"></div><div class="w-2 h-full bg-white"></div>
-          </div>
-          <div class="laser-green"></div>
-        </div>
-      </div>
-
-      <!-- Panel Tombol Simulasi 6+ Kondisi Scan Kirim -->
-      <div class="bg-white border-t border-slate-200 p-2.5 flex-shrink-0">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[9.5px] font-black text-[#64748b] uppercase tracking-wider">Simulasi Kondisi Scan (RPD V1.0)</span>
-          <span class="text-[8.5px] font-bold text-[#2563eb]">Tap untuk uji</span>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button onclick="simulateKirim('SHOPEE')" class="py-1.5 px-2 rounded-lg bg-green-50 border border-green-200 text-green-800 text-[9.5px] font-black active:scale-95 transition">✓ Simulasi Sukses (Shopee)</button>
-          <button onclick="simulateKirim('TIKTOK')" class="py-1.5 px-2 rounded-lg bg-blue-50 border border-blue-200 text-[#17388a] text-[9.5px] font-black active:scale-95 transition">♪ Simulasi TikTok</button>
-          <button onclick="simulateKirim('LAZADA')" class="py-1.5 px-2 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-[9.5px] font-black active:scale-95 transition">◆ Simulasi Lazada</button>
-          <button onclick="simulateKirim('DUPLIKAT')" class="py-1.5 px-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[9.5px] font-black active:scale-95 transition">↺ Simulasi Duplikat</button>
-          <button onclick="simulateKirim('BATAL')" class="py-1.5 px-2 rounded-lg bg-red-50 border border-red-300 text-red-700 text-[9.5px] font-black active:scale-95 transition">⛔ Simulasi Batal</button>
-          <button onclick="simulateKirim('MULTIPCS')" class="py-1.5 px-2 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 text-[9.5px] font-black active:scale-95 transition">📦 Simulasi Multi PCS</button>
-          <button onclick="simulateKirim('ERROR')" class="col-span-2 py-1.5 px-2 rounded-lg bg-slate-100 border border-slate-300 text-slate-700 text-[9.5px] font-black active:scale-95 transition">⚠ Simulasi Error / Resi Asing</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: SCAN RETUR ==================== -->
-    <section id="tabRetur" class="h-full hidden flex-col bg-[#f1f5f9]">
-      <!-- Bar Statistik Scan Retur -->
-      <div class="h-9 bg-white border-b border-slate-200 flex items-center justify-around px-2 flex-shrink-0">
-        <div class="text-[9.5px] font-bold text-[#64748b]">Gagal/RTS <strong id="rStatGagal" class="text-[#dc2626] ml-0.5">6</strong></div>
-        <div class="text-[9.5px] font-bold text-[#64748b]">Retur <strong id="rStatRetur" class="text-[#d97706] ml-0.5">5</strong></div>
-        <div class="text-[9.5px] font-bold text-[#64748b]">Batal <strong id="rStatBatal" class="text-[#7c3aed] ml-0.5">5</strong></div>
-      </div>
-
-      <!-- Dark Viewfinder Kamera Retur -->
-      <div class="relative flex-1 min-h-[210px] camera-sim-bg flex items-center justify-center p-4 overflow-hidden">
-        <div class="absolute top-2.5 left-2.5 right-2.5 bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3 py-1.5 flex items-center gap-2 z-20 shadow">
-          <span id="returLamp" class="w-2.5 h-2.5 rounded-full bg-[#d97706] flex-shrink-0"></span>
-          <span id="returStatusText" class="text-[10.5px] font-bold text-[#0f172a] truncate">Kamera siap • Arahkan ke resi kembali</span>
-        </div>
-
-        <div id="returDetailCard" class="hidden absolute top-[48px] left-2.5 right-2.5 rounded-xl bg-white p-2.5 shadow-2xl z-30 pop-in border-l-4"></div>
-
-        <div class="relative w-full max-w-[280px] h-[140px] rounded-2xl border-2 border-amber-400/50 flex items-center justify-center">
-          <div class="absolute -top-0.5 -left-0.5 w-5 h-5 border-t-4 border-l-4 border-amber-400 rounded-tl-xl"></div>
-          <div class="absolute -top-0.5 -right-0.5 w-5 h-5 border-t-4 border-r-4 border-amber-400 rounded-tr-xl"></div>
-          <div class="absolute -bottom-0.5 -left-0.5 w-5 h-5 border-b-4 border-l-4 border-amber-400 rounded-bl-xl"></div>
-          <div class="absolute -bottom-0.5 -right-0.5 w-5 h-5 border-b-4 border-r-4 border-amber-400 rounded-br-xl"></div>
-          <div class="opacity-25 flex items-center gap-[3px] h-12">
-            <div class="w-1.5 h-full bg-white"></div><div class="w-0.5 h-full bg-white"></div><div class="w-1 h-full bg-white"></div>
-            <div class="w-2 h-full bg-white"></div><div class="w-0.5 h-full bg-white"></div><div class="w-2 h-full bg-white"></div>
-            <div class="w-1 h-full bg-white"></div><div class="w-1.5 h-full bg-white"></div><div class="w-0.5 h-full bg-white"></div>
-          </div>
-          <div class="laser-orange"></div>
-        </div>
-      </div>
-
-      <!-- Tombol Simulasi Scan Retur -->
-      <div class="bg-white border-t border-slate-200 p-2.5 flex-shrink-0">
-        <div class="text-[9.5px] font-black text-[#64748b] uppercase tracking-wider mb-1.5">Simulasi Scan Kembali</div>
-        <div class="grid grid-cols-1 gap-1.5">
-          <button onclick="simulateRetur('GAGAL')" class="py-2 px-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[10px] font-black text-left flex justify-between items-center active:scale-95 transition">
-            <span>📦 Simulasi Gagal / RTS</span><span class="text-[8.5px] opacity-75">Cek Fisik</span>
-          </button>
-          <button onclick="simulateRetur('RETUR')" class="py-2 px-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-black text-left flex justify-between items-center active:scale-95 transition">
-            <span>↩ Simulasi Retur Pembeli</span><span class="text-[8.5px] opacity-75">Cek Fisik</span>
-          </button>
-          <button onclick="simulateRetur('BATAL')" class="py-2 px-3 rounded-lg bg-purple-50 border border-purple-200 text-purple-800 text-[10px] font-black text-left flex justify-between items-center active:scale-95 transition">
-            <span>⛔ Simulasi Batal Belum Kembali</span><span class="text-[8.5px] opacity-75">Wajib Cek</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 4: PENGATURAN ==================== -->
-    <section id="tabPengaturan" class="h-full hidden overflow-y-auto custom-scroll p-3 pb-8 space-y-3">
-
-      <!-- 1. Koneksi Server / Endpoint -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-        <div class="flex items-center gap-2 mb-2.5">
-          <span class="w-6 h-6 rounded-lg bg-blue-100 text-[#17388a] flex items-center justify-center text-xs font-black">1</span>
-          <h3 class="text-[11.5px] font-black text-[#0f172a]">Koneksi Server / Endpoint</h3>
-        </div>
-        <div class="space-y-2">
-          <div>
-            <label class="block text-[9.5px] font-bold text-[#475569] mb-1">APP URL (/exec)</label>
-            <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-2 rounded-lg bg-[#f8fafc] border border-slate-300 text-[10.5px] text-[#0f172a] outline-none focus:border-[#2563eb]">
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[9.5px] font-bold text-[#475569] mb-1">Kunci API</label>
-              <input id="cfgKey" type="text" placeholder="Opsional" class="w-full px-2.5 py-2 rounded-lg bg-[#f8fafc] border border-slate-300 text-[10.5px] text-[#0f172a] outline-none focus:border-[#2563eb]">
-            </div>
-            <div>
-              <label class="block text-[9.5px] font-bold text-[#475569] mb-1">Nama Perangkat</label>
-              <input id="cfgDevice" type="text" placeholder="HP-PACKING" class="w-full px-2.5 py-2 rounded-lg bg-[#f8fafc] border border-slate-300 text-[10.5px] text-[#0f172a] outline-none focus:border-[#2563eb]">
-            </div>
-          </div>
-          <button onclick="saveAndTestServer()" class="w-full py-2 rounded-xl bg-[#17388a] hover:bg-blue-800 active:scale-[0.98] transition text-white text-[10.5px] font-black shadow-sm">
-            Simpan &amp; Tes Koneksi
-          </button>
-        </div>
-      </div>
-
-      <!-- 2. Filter Marketplace Scan Kirim -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-green-100 text-green-700 flex items-center justify-center text-xs font-black">2</span>
-            <h3 class="text-[11.5px] font-black text-[#0f172a]">Filter Marketplace Scan Kirim</h3>
-          </div>
-        </div>
-        <p class="text-[9.5px] text-[#64748b] mb-2.5 leading-snug">Perubahan filter akan menampilkan dialog konfirmasi. Resi yang ditolak tidak masuk antrean atau riwayat.</p>
-        <div class="space-y-2">
-          <label class="flex items-center justify-between p-2 rounded-xl bg-[#f8fafc] border border-slate-200 cursor-pointer">
-            <span class="text-[11px] font-extrabold text-[#0f172a]">TikTok Shop</span>
-            <span class="sw-wrap sw-green"><input type="checkbox" id="fltTikTok" onchange="askFilterChange('TIKTOK', this)"><span class="sw-slider"></span></span>
-          </label>
-          <label class="flex items-center justify-between p-2 rounded-xl bg-[#f8fafc] border border-slate-200 cursor-pointer">
-            <span class="text-[11px] font-extrabold text-[#0f172a]">Shopee (SPX)</span>
-            <span class="sw-wrap sw-green"><input type="checkbox" id="fltShopee" onchange="askFilterChange('SHOPEE', this)"><span class="sw-slider"></span></span>
-          </label>
-          <label class="flex items-center justify-between p-2 rounded-xl bg-[#f8fafc] border border-slate-200 cursor-pointer">
-            <span class="text-[11px] font-extrabold text-[#0f172a]">Lazada (LEX)</span>
-            <span class="sw-wrap sw-green"><input type="checkbox" id="fltLazada" onchange="askFilterChange('LAZADA', this)"><span class="sw-slider"></span></span>
-          </label>
-        </div>
-      </div>
-
-      <!-- 3. Suara dan Notifikasi (Matriks 6 Kondisi) -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-        <div class="flex items-center gap-2 mb-2.5">
-          <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-black">3</span>
-          <h3 class="text-[11.5px] font-black text-[#0f172a]">Suara dan Notifikasi</h3>
-        </div>
-        <div class="grid grid-cols-12 text-[8.5px] font-black text-[#64748b] uppercase pb-1.5 border-b border-slate-200 text-center">
-          <div class="col-span-6 text-left">Kondisi Scan</div>
-          <div class="col-span-2">Bunyi</div>
-          <div class="col-span-2">Getar</div>
-          <div class="col-span-2">Robot</div>
-        </div>
-        <div id="notifMatrixContainer" class="divide-y divide-slate-100"></div>
-      </div>
-
-      <!-- 4. Robot Bicara & Volume -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-        <div class="flex items-center gap-2 mb-2.5">
-          <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-black">4</span>
-          <h3 class="text-[11.5px] font-black text-[#0f172a]">Robot Bicara &amp; Volume</h3>
-        </div>
-        <div class="space-y-3">
-          <label class="flex items-center justify-between p-2 rounded-xl bg-[#f8fafc] border border-slate-200 cursor-pointer">
-            <span class="text-[11px] font-extrabold text-[#0f172a]">Aktifkan Robot Bicara (Global)</span>
-            <span class="sw-wrap"><input type="checkbox" id="cfgRobotGlobal" onchange="updateRobotGlobal()"><span class="sw-slider"></span></span>
-          </label>
-          <div>
-            <div class="flex items-center justify-between text-[10px] font-bold text-[#475569] mb-1">
-              <span>Volume Suara &amp; Robot</span>
-              <span id="volLabel" class="text-[#17388a] font-black">80%</span>
-            </div>
-            <input id="cfgVolume" type="range" min="0" max="100" value="80" oninput="updateVolume(this.value)" class="w-full accent-[#17388a]">
-          </div>
-          <button onclick="testVoice()" class="w-full py-2 rounded-xl bg-[#2563eb] hover:bg-blue-700 active:scale-[0.98] transition text-white text-[10.5px] font-black">
-            🔊 Tes Suara &amp; Robot Bicara
-          </button>
-        </div>
-      </div>
-
-      <!-- 5. Informasi Aplikasi -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm">
-        <div class="flex items-center gap-2 mb-2">
-          <span class="w-6 h-6 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-black">5</span>
-          <h3 class="text-[11.5px] font-black text-[#0f172a]">Informasi Aplikasi</h3>
-        </div>
-        <div class="space-y-1.5 text-[10px] text-[#334155]">
-          <div class="flex justify-between"><span>Versi Aplikasi</span><strong class="text-[#0f172a]">1.0 Debug (APK Murni)</strong></div>
-          <div class="flex justify-between"><span>Key Pengaturan</span><code class="px-1.5 py-0.5 rounded bg-blue-50 text-[#17388a] font-bold text-[9px]">srf_settings_prefs</code></div>
-          <div class="flex justify-between"><span>Key Antrean &amp; Riwayat</span><code class="px-1.5 py-0.5 rounded bg-slate-100 text-[#0f172a] font-bold text-[9px]">srf_queue_db</code></div>
-          <div class="flex justify-between items-center pt-1.5 border-t border-slate-100">
-            <span class="text-[#64748b]">Reset data operasional saja</span>
-            <button onclick="clearOperationalData()" class="px-2 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[9px] font-black active:scale-95">
-              Bersihkan Antrean
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Dialog Konfirmasi Perubahan Filter -->
-  <div id="confirmModal" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
-    <div class="w-full max-w-[300px] bg-white rounded-2xl p-4 shadow-2xl border border-slate-200 pop-in">
-      <div class="text-[13px] font-black text-[#0f172a]">Konfirmasi Ubah Filter</div>
-      <p id="confirmModalText" class="text-[10.5px] text-[#475569] mt-1.5 leading-relaxed"></p>
-      <div class="grid grid-cols-2 gap-2 mt-4">
-        <button onclick="cancelFilterChange()" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-[10.5px] font-black active:scale-95">Batal</button>
-        <button onclick="confirmFilterChange()" class="py-2 rounded-xl bg-[#17388a] text-white text-[10.5px] font-black active:scale-95">Terapkan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notifikasi -->
-  <div id="toast" class="toast-msg">Tersimpan</div>
-
-  <!-- 4. BOTTOM NAVIGATION DOCK (4 TAB) -->
-  <footer class="h-[60px] flex-shrink-0 bg-white border-t border-slate-200 px-1.5 flex items-center gap-1 z-30">
-    <button onclick="switchTab('DASHBOARD')" id="navDashboard" class="flex-1 h-[44px] rounded-xl bg-[#17388a] text-white text-[8.5px] font-black flex flex-col items-center justify-center gap-0.5 transition">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3V10.5z"/></svg>
-      <span>Dashboard</span>
-    </button>
-    <button onclick="switchTab('KIRIM')" id="navKirim" class="flex-1 h-[44px] rounded-xl bg-[#f1f5f9] text-[#475569] text-[8.5px] font-black flex flex-col items-center justify-center gap-0.5 transition">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg>
-      <span>Scan Kirim</span>
-    </button>
-    <button onclick="switchTab('RETUR')" id="navRetur" class="flex-1 h-[44px] rounded-xl bg-[#f1f5f9] text-[#475569] text-[8.5px] font-black flex flex-col items-center justify-center gap-0.5 transition">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
-      <span>Scan Retur</span>
-    </button>
-    <button onclick="switchTab('PENGATURAN')" id="navPengaturan" class="flex-1 h-[44px] rounded-xl bg-[#f1f5f9] text-[#475569] text-[8.5px] font-black flex flex-col items-center justify-center gap-0.5 transition">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
-      <span>Pengaturan</span>
-    </button>
-  </footer>
+<div class="nav-grid">
+  <a href="scankirim.html" class="nav-card kirim">
+    <div><b>SCAN KIRIM</b><span>Batal Kolom K: -</span></div>
+    <span>→</span>
+  </a>
+  <a href="scanretur.html" class="nav-card retur">
+    <div><b>SCAN KEMBALI</b><span>Retur • Gagal • Batal</span></div>
+    <span>→</span>
+  </a>
 </div>
 
+<div class="section-head">
+  <span class="section-title">Filter Toko & Tanggal</span>
+  <span class="meta-txt" id="pfSummary">Semua</span>
+</div>
+<div class="filter-box">
+  <select id="filterToko" class="flt"><option value="ALL">SEMUA TOKO</option></select>
+  <select id="filterFisik" class="flt">
+    <option value="ALL">SEMUA FISIK</option>
+    <option value="BELUM_KEMBALI">BELUM KEMBALI</option>
+    <option value="SUDAH_KEMBALI">SUDAH KEMBALI</option>
+    <option value="STRIP">-</option>
+  </select>
+</div>
+<div class="filter-row3">
+  <input id="filterTgl" class="flt" type="number" min="1" max="31" placeholder="Tgl (1-31)">
+  <select id="filterBln" class="flt">
+    <option value="">Bulan</option>
+    <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+    <option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option>
+    <option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option>
+    <option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option>
+  </select>
+  <input id="filterThn" class="flt" type="number" min="2020" max="2035" placeholder="Tahun">
+</div>
+
+<div class="platforms" id="platformBar">
+  <button class="pf-btn active" data-pf="ALL">SEMUA<small id="cntAll">0</small></button>
+  <button class="pf-btn" data-pf="TIKTOK">TIKTOK<small id="cntTikTok">0</small></button>
+  <button class="pf-btn" data-pf="SPX">SPX<small id="cntSpx">0</small></button>
+  <button class="pf-btn" data-pf="LAZADA">LAZADA<small id="cntLazada">0</small></button>
+</div>
+
+<div class="section-head">
+  <span class="section-title">Status Fisik Kembali</span>
+  <span class="meta-txt">Merah / Hijau Stabilo</span>
+</div>
+<div class="fisik-bar">
+  <button class="fk-btn active" data-fk="ALL">SEMUA</button>
+  <button class="fk-btn belum" data-fk="BELUM_KEMBALI">BELUM</button>
+  <button class="fk-btn sudah" data-fk="SUDAH_KEMBALI">SUDAH</button>
+  <button class="fk-btn" data-fk="STRIP">-</button>
+</div>
+
+<div class="section-head">
+  <span class="section-title">Klik Status Untuk Lihat Data</span>
+  <span class="meta-txt">Database Offline Lokal</span>
+</div>
+<div class="status-grid" id="statusGrid">
+  <button class="st-card warn" data-st="BELUM_DICETAK"><span class="st-name">Belum Dicetak</span><span class="st-num" id="nBelumDicetak">0</span></button>
+  <button class="st-card ok active" data-st="SIAP_KIRIM"><span class="st-name">Siap Kirim</span><span class="st-num" id="nSiapKirim">0</span></button>
+  <button class="st-card" data-st="KELUAR"><span class="st-name">Keluar</span><span class="st-num" id="nKeluar">0</span></button>
+  <button class="st-card" data-st="TRANSIT"><span class="st-name">Transit</span><span class="st-num" id="nTransit">0</span></button>
+  <button class="st-card ok" data-st="TERKIRIM"><span class="st-name">Terkirim</span><span class="st-num" id="nTerkirim">0</span></button>
+  <button class="st-card ok" data-st="SELESAI"><span class="st-name">Selesai</span><span class="st-num" id="nSelesai">0</span></button>
+  <button class="st-card purple" data-st="BATAL"><span class="st-name">Batal</span><span class="st-num" id="nBatal">0</span></button>
+  <button class="st-card bad" data-st="GAGAL"><span class="st-name">Gagal Kirim</span><span class="st-num" id="nGagal">0</span></button>
+  <button class="st-card warn" data-st="RETUR"><span class="st-name">Retur</span><span class="st-num" id="nRetur">0</span></button>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div class="panel-title" id="panelTitle">Siap Kirim</div>
+    <div class="panel-tools">
+      <input id="searchBox" class="search" type="search" placeholder="Cari resi / ID / SKU...">
+      <button id="btnSalinResi" class="copy-btn">SALIN RESI</button>
+    </div>
+  </div>
+  <div id="rowsList" class="rows"></div>
+</section>
+
+<div id="settingModal" class="modal"><div class="sheet">
+  <div class="sheet-head"><b>PENGATURAN APK & SCANNER</b><button class="sheet-close" id="btnCloseSet">TUTUP</button></div>
+  <div class="sheet-body">
+    <label class="field-lbl" for="cfgUrl">URL Apps Script (/exec)</label>
+    <input id="cfgUrl" class="field-inp" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    <label class="field-lbl" for="cfgPerangkat">Nama Perangkat</label>
+    <input id="cfgPerangkat" class="field-inp" type="text" placeholder="HP-PACKING">
+    <label class="field-lbl" for="cfgTheme">Tema Tampilan</label>
+    <select id="cfgTheme" class="field-inp">
+      <option value="dark">Mode Gelap</option>
+      <option value="light">Mode Normal (Terang)</option>
+    </select>
+    <label class="field-lbl" for="cfgSoundMode">Suara Scanner</label>
+    <select id="cfgSoundMode" class="field-inp">
+      <option value="pro">Beep Scanner Profesional (Bawaan APK)</option>
+      <option value="ringtone">Ringtone / Notifikasi Bawaan HP</option>
+    </select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+      <button type="button" class="btn btn-sec" id="btnTestBeep" style="justify-content:center">TES BEEP</button>
+      <button type="button" class="btn btn-sec" id="btnPickTone" style="justify-content:center">PILIH RINGTONE HP</button>
+    </div>
+    <label class="field-lbl">Ekspedisi Aktif</label>
+    <div id="expGrid" class="exp-grid"></div>
+    <button id="btnSimpanCfg" class="save-btn">SIMPAN PENGATURAN</button>
+  </div>
+</div></div>
+
+<div id="toast" class="toast"></div>
+
+<script src="config.js"></script>
+<script src="logic.js"></script>
 <script>
-  const SETTINGS_KEY = "srf_settings_prefs";
-  const QUEUE_KEY = "srf_queue_db";
+(() => {
+  const CFG = globalThis.SRF_SCAN_CONFIG || {};
+  const KEY = SRFLogic.STORAGE_KEY;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const norm = (v) => SRFLogic.normalisasi(v);
 
-  const CONDITIONS = [
-    { id: "success", label: "Scan berhasil" },
-    { id: "duplicate", label: "Resi duplikat" },
-    { id: "batal", label: "Resi batal" },
-    { id: "multipcs", label: "Multi PCS" },
-    { id: "error", label: "Tidak dikenal / error" },
-    { id: "wrong_mp", label: "Salah marketplace" }
-  ];
-
-  const DEFAULT_SETTINGS = {
-    url: "https://script.google.com/macros/s/AKfycb.../exec",
-    apiKey: "",
-    deviceName: "HP-PACKING",
-    filters: { TIKTOK: true, SHOPEE: true, LAZADA: true },
-    robotGlobal: true,
-    volume: 80,
-    matrix: {
-      success:   { bunyi: true, getar: true, robot: true },
-      duplicate: { bunyi: true, getar: true, robot: true },
-      batal:     { bunyi: true, getar: true, robot: true },
-      multipcs:  { bunyi: true, getar: true, robot: true },
-      error:     { bunyi: true, getar: true, robot: true },
-      wrong_mp:  { bunyi: true, getar: true, robot: true }
-    }
-  };
-
-  const DEFAULT_DB = {
-    stats: { siap: 34, keluar: 41, batal: 5, retur: 5, gagal: 6 },
-    queue: [],
-    history: [
-      { resi: "SPXID06417699350B", ch: "SHOPEE", status: "KELUAR", note: "Sandal Baim • 1 PCS", time: "10:12" },
-      { resi: "TTK99201847120ID", ch: "TIKTOK", status: "RETUR", note: "Sepatu Slip On • Cek fisik", time: "10:05" },
-      { resi: "LXAD-8832104492", ch: "LAZADA", status: "KELUAR", note: "Kaos Polos • 2 PCS", time: "09:50" }
-    ]
-  };
-
-  let SETTINGS = loadJson(SETTINGS_KEY, DEFAULT_SETTINGS);
-  let DB = loadJson(QUEUE_KEY, DEFAULT_DB);
-  let dashChannelFilter = "ALL";
-  let pendingFilterChange = null;
-  let audioCtx = null;
-
-  function loadJson(key, fallback) {
+  let S = (() => {
+    const base = {
+      cfg: {
+        url: CFG.APP_URL || "",
+        kunci: CFG.KUNCI_API || "",
+        perangkat: CFG.DEFAULT_PERANGKAT || "HP-PACKING",
+        ekspedisiAktif: {},
+        theme: "dark",
+        soundMode: "pro"
+      },
+      cache: {
+        dicetak: [], batal: [], gagal: [], returPembeli: [], keluarHariIni: [],
+        belumDicetak: [], transit: [], terkirim: [], selesai: [], paket: [],
+        hariIni: { print: 0, keluar: 0, batal: 0, retur: 0 }, waktu: 0
+      },
+      antrean: [],
+      riwayat: []
+    };
     try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return JSON.parse(JSON.stringify(fallback));
-      return Object.assign(JSON.parse(JSON.stringify(fallback)), JSON.parse(raw));
-    } catch (e) {
-      return JSON.parse(JSON.stringify(fallback));
-    }
-  }
-  function saveSettings() {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) {}
-  }
-  function saveDB() {
-    try { localStorage.setItem(QUEUE_KEY, JSON.stringify(DB)); } catch (e) {}
-  }
-
-  function animateProgress() {
-    const bar = document.getElementById("progressBar");
-    bar.classList.remove("progress-active");
-    void bar.offsetWidth;
-    bar.classList.add("progress-active");
-  }
-
-  let toastTimer = null;
-  function showToast(msg, bg = "#17388a") {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.background = bg;
-    t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
-  }
-
-  function playTone(type) {
-    const vol = Math.max(0, Math.min(1, (SETTINGS.volume || 0) / 100)) * 0.25;
-    if (vol <= 0) return;
-    try {
-      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-      const pattern = type === "success" ? [[980, 0.08], [1320, 0.1]]
-        : type === "multipcs" ? [[880, 0.08], [1100, 0.08], [1400, 0.12]]
-        : [[320, 0.16], [260, 0.18]];
-      let t = audioCtx.currentTime;
-      pattern.forEach(([freq, dur]) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type === "success" || type === "multipcs" ? "sine" : "square";
-        osc.frequency.value = freq;
-        gain.gain.value = vol;
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(t); osc.stop(t + dur);
-        t += dur + 0.05;
+      const p = JSON.parse(localStorage.getItem(KEY) || "{}");
+      return Object.assign(base, p, {
+        cfg: Object.assign(base.cfg, p.cfg || {}),
+        cache: Object.assign(base.cache, p.cache || {})
       });
-    } catch (e) {}
+    } catch (e) { return base; }
+  })();
+
+  const simpan = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  SRFLogic.terapkanTema(S.cfg.theme || "dark");
+
+  let activePlatform = "ALL";
+  let activeStatus = "SIAP_KIRIM";
+  let activeToko = "ALL";
+  let activeFisik = "ALL";
+  let queryText = "";
+
+  const STATUS_META = {
+    BELUM_DICETAK: { label: "Belum Dicetak" },
+    SIAP_KIRIM: { label: "Siap Kirim" },
+    KELUAR: { label: "Keluar" },
+    TRANSIT: { label: "Transit" },
+    TERKIRIM: { label: "Terkirim" },
+    SELESAI: { label: "Selesai" },
+    BATAL: { label: "Batal" },
+    GAGAL: { label: "Gagal Kirim" },
+    RETUR: { label: "Retur" }
+  };
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.style.display = "none"; }, 1800);
   }
 
-  function triggerFeedback(condId, voiceText) {
-    const rule = (SETTINGS.matrix && SETTINGS.matrix[condId]) || { bunyi: true, getar: true, robot: true };
-    if (rule.bunyi) playTone(condId);
-    if (rule.getar) {
-      const pf = document.getElementById("phoneFrame");
-      pf.classList.remove("vibrate-now");
-      void pf.offsetWidth;
-      pf.classList.add("vibrate-now");
-      try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+  function detectChannel(item) {
+    const pf = String((item && item.platform) || "").toUpperCase();
+    const eks = String((item && (item.ekspedisi || item.kurir)) || "").toUpperCase();
+    const resi = norm(item && item.resi);
+    if (pf.includes("TIKTOK") || eks.includes("TIKTOK")) return "TIKTOK";
+    if (pf.includes("LAZADA") || pf.includes("LZD") || eks.includes("LEX")) return "LAZADA";
+    if (pf.includes("SHOPEE") || eks.includes("SPX") || eks.includes("SHOPEE") || resi.startsWith("SPX")) return "SPX";
+    return "LAINNYA";
+  }
+
+  function parseYMD(rawDate) {
+    const s = String(rawDate || "").trim();
+    if (!s) return null;
+    const m = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return { y: m[1], m: m[2], d: m[3], raw: `${m[1]}-${m[2]}-${m[3]}` };
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) {
+      const y = String(dt.getFullYear());
+      const mo = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return { y, m: mo, d, raw: `${y}-${mo}-${d}` };
     }
-    if (SETTINGS.robotGlobal && rule.robot && voiceText && "speechSynthesis" in window) {
-      try {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(voiceText);
-        u.lang = "id-ID";
-        u.volume = Math.max(0, Math.min(1, (SETTINGS.volume || 0) / 100));
-        u.rate = 1.05;
-        speechSynthesis.speak(u);
-      } catch (e) {}
-    }
+    return null;
   }
 
-  function switchTab(tab) {
-    animateProgress();
-    const tabs = ["DASHBOARD", "KIRIM", "RETUR", "PENGATURAN"];
-    const secMap = { DASHBOARD: "tabDashboard", KIRIM: "tabKirim", RETUR: "tabRetur", PENGATURAN: "tabPengaturan" };
-    const navMap = { DASHBOARD: "navDashboard", KIRIM: "navKirim", RETUR: "navRetur", PENGATURAN: "navPengaturan" };
-
-    tabs.forEach((t) => {
-      const sec = document.getElementById(secMap[t]);
-      const btn = document.getElementById(navMap[t]);
-      const isAct = t === tab;
-      sec.classList.toggle("hidden", !isAct);
-      if (t === "KIRIM" || t === "RETUR") sec.classList.toggle("flex", isAct);
-      btn.className = isAct
-        ? "flex-1 h-[44px] rounded-xl bg-[#17388a] text-white text-[8.5px] font-black flex flex-col items-center justify-center gap-0.5 transition shadow-sm"
-        : "flex-1 h-[44px] rounded-xl bg-[#f1f5f9] text-[#475569] text-[8.5px] font-black flex flex-col items-center justify-center gap-0.5 transition";
-    });
-
-    if (tab === "DASHBOARD") renderDashboard();
-    if (tab === "KIRIM") updateActiveMpBanner();
-    if (tab === "PENGATURAN") renderSettings();
+  function mapRowStatus(item, fallbackBucket) {
+    const raw = String((item && (item.status || item.statusPesanan || item.statusAsal)) || "").trim().toLowerCase();
+    if (fallbackBucket) return fallbackBucket;
+    if (raw.includes("belum") && raw.includes("cetak")) return "BELUM_DICETAK";
+    if (raw === "dicetak" || raw.includes("siap kirim")) return "SIAP_KIRIM";
+    if (raw === "keluar" || raw.includes("diserahkan")) return "KELUAR";
+    if (raw.includes("transit")) return "TRANSIT";
+    if (raw.includes("terkirim")) return "TERKIRIM";
+    if (raw.includes("selesai")) return "SELESAI";
+    if (raw.includes("batal")) return "BATAL";
+    if (raw.includes("gagal")) return "GAGAL";
+    if (raw.includes("retur")) return "RETUR";
+    return "SIAP_KIRIM";
   }
 
-  function updateActiveMpBanner() {
-    const f = SETTINGS.filters;
-    const active = [];
-    if (f.SHOPEE) active.push("SHOPEE");
-    if (f.TIKTOK) active.push("TIKTOK");
-    if (f.LAZADA) active.push("LAZADA");
+  function buildAllBuckets() {
+    const c = S.cache || {};
+    const buckets = {
+      BELUM_DICETAK: [], SIAP_KIRIM: [], KELUAR: [], TRANSIT: [],
+      TERKIRIM: [], SELESAI: [], BATAL: [], GAGAL: [], RETUR: []
+    };
+    const seen = new Map();
+    const pushItem = (rawItem, bucketKey) => {
+      if (!rawItem) return;
+      const st = mapRowStatus(rawItem, bucketKey);
+      if (!buckets[st]) return;
+      const ch = detectChannel(rawItem);
+      const resi = norm(rawItem.resi);
+      const orderId = String(rawItem.orderId || rawItem.idPesanan || "").trim();
+      const uid = st + "|" + (resi || orderId.toUpperCase());
+      if (!uid || seen.has(uid)) return;
+      seen.set(uid, true);
 
-    const banner = document.getElementById("activeMpBanner");
-    const txt = document.getElementById("activeMpText");
-    if (!active.length) {
-      banner.className = "px-3 py-1.5 bg-red-600 border-b border-red-800 text-center flex-shrink-0 z-20";
-      txt.className = "text-[9.5px] font-black tracking-wide text-white";
-      txt.textContent = "SEMUA MARKETPLACE NONAKTIF (SCAN DITOLAK)";
-    } else {
-      banner.className = "px-3 py-1.5 bg-[#eff6ff] border-b border-blue-200 text-center flex-shrink-0 z-20";
-      txt.className = "text-[10px] font-black tracking-wide text-[#17388a]";
-      txt.textContent = "MARKETPLACE AKTIF: " + active.join(" • ");
-    }
+      const tglRaw = rawItem.tglUpdate || rawItem.waktuUpdate || rawItem.waktuPrint || rawItem.waktuKeluar || rawItem.tanggal || "";
+      const ymd = parseYMD(tglRaw);
+      const fisikCode = SRFLogic.statusFisikUmum(rawItem);
+      const fisikRaw = String(rawItem.konfirmasiFisik || rawItem.fisik || "").trim();
+
+      buckets[st].push({
+        resi: resi || String(rawItem.resi || "").trim(),
+        orderId,
+        channel: ch,
+        platform: String(rawItem.platform || ch || "").trim(),
+        toko: String(rawItem.toko || "TANPA TOKO").trim().toUpperCase(),
+        ekspedisi: String(rawItem.ekspedisi || rawItem.kurir || "").trim(),
+        sku: String(rawItem.sku || "").trim(),
+        warna: String(rawItem.warna || "").trim(),
+        size: String(rawItem.size || "").trim(),
+        qty: Number(rawItem.qty) || 1,
+        fisikCode,
+        fisikRaw,
+        tglRaw: String(tglRaw || "").trim(),
+        ymd,
+        ket: String(rawItem.alasan || rawItem.ket || "").trim()
+      });
+    };
+
+    (c.belumDicetak || []).forEach((x) => pushItem(x, "BELUM_DICETAK"));
+    (c.dicetak || []).forEach((x) => pushItem(x, "SIAP_KIRIM"));
+    (c.keluarHariIni || []).forEach((x) => pushItem(x, "KELUAR"));
+    (c.transit || []).forEach((x) => pushItem(x, "TRANSIT"));
+    (c.terkirim || []).forEach((x) => pushItem(x, "TERKIRIM"));
+    (c.selesai || []).forEach((x) => pushItem(x, "SELESAI"));
+    (c.batal || []).forEach((x) => pushItem(x, "BATAL"));
+    (c.gagal || []).forEach((x) => pushItem(x, "GAGAL"));
+    (c.returPembeli || []).forEach((x) => pushItem(x, "RETUR"));
+    (c.paket || []).forEach((x) => pushItem(x, ""));
+    (S.riwayat || []).forEach((x) => { if (x && x.jenis === "KELUAR") pushItem(x, "KELUAR"); });
+    return buckets;
   }
 
-  function showDetailCard(id, borderColor, badge, resi, line1, line2) {
-    const el = document.getElementById(id);
-    el.className = `absolute top-[48px] left-2.5 right-2.5 rounded-xl bg-white p-2.5 shadow-2xl z-30 pop-in border-l-4 ${borderColor}`;
-    el.innerHTML = `
-      <div class="text-[9.5px] font-black tracking-wide">${badge}</div>
-      <div class="text-[12.5px] font-black text-[#0f172a] mt-0.5">${resi}</div>
-      <div class="text-[10.5px] font-bold text-[#1e293b] mt-0.5">${line1}</div>
-      <div class="text-[9px] text-[#64748b] mt-0.5">${line2}</div>
-    `;
-    el.classList.remove("hidden");
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.add("hidden"), 3400);
-  }
+  function applyFilters(list, skipPlatform) {
+    const fTgl = ($("filterTgl").value || "").trim().padStart(2, "0");
+    const hasTgl = ($("filterTgl").value || "").trim() !== "";
+    const fBln = ($("filterBln").value || "").trim();
+    const fThn = ($("filterThn").value || "").trim();
 
-  function addHistoryAndQueue(resi, ch, status, note) {
-    const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    DB.history.unshift({ resi, ch, status, note, time: now });
-    DB.queue.push({ resi, ch, status, time: now });
-    if (status === "KELUAR") DB.stats.keluar += 1;
-    saveDB();
-    updateHeaderQueueBadge();
-  }
-
-  function simulateKirim(type) {
-    const statusText = document.getElementById("kirimStatusText");
-    const lamp = document.getElementById("kirimLamp");
-
-    // 1. Cek Filter Marketplace terlebih dahulu untuk marketplace valid
-    if (type === "SHOPEE" || type === "TIKTOK" || type === "LAZADA") {
-      if (!SETTINGS.filters[type]) {
-        lamp.className = "w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0";
-        statusText.textContent = `DITOLAK: ${type} sedang OFF di filter`;
-        showDetailCard("kirimDetailCard", "border-red-500", "<span class='text-red-600'>SALAH MARKETPLACE • DITOLAK</span>", type + "-DITOLAK", "Tidak masuk antrean & tidak dicatat", "Aktifkan di menu Pengaturan");
-        showToast(`Ditolak: filter ${type} nonaktif`, "#dc2626");
-        triggerFeedback("wrong_mp", `Salah marketplace, ${type} sedang nonaktif`);
-        return;
+    return list.filter((it) => {
+      if (!skipPlatform && activePlatform !== "ALL" && it.channel !== activePlatform) return false;
+      if (activeToko !== "ALL" && it.toko !== activeToko) return false;
+      if (activeFisik !== "ALL" && it.fisikCode !== activeFisik) return false;
+      // Tanggal kosong tetap tampil & ditandai merah
+      if (it.ymd) {
+        if (hasTgl && it.ymd.d !== fTgl) return false;
+        if (fBln && it.ymd.m !== fBln) return false;
+        if (fThn && it.ymd.y !== fThn) return false;
       }
-      const courier = type === "SHOPEE" ? "SPX" : (type === "LAZADA" ? "LEX" : "J&T");
-      const courierVoice = courier === "SPX" ? "es pe eks" : (courier === "LEX" ? "leks" : "je en te");
-      const resi = type === "SHOPEE" ? "SPXID" + Math.floor(1000000 + Math.random()*8999999)
-        : type === "TIKTOK" ? "TTK" + Math.floor(1000000 + Math.random()*8999999)
-        : "LXAD-" + Math.floor(100000 + Math.random()*899999);
-      lamp.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0";
-      statusText.textContent = `Tercatat: ${resi} (${courier})`;
-      showDetailCard("kirimDetailCard", "border-green-500", `<span class='text-green-700'>TERCATAT • ${courier} (${type})</span>`, resi, "Produk Reguler • 1 PCS", "Masuk antrean offline lokal");
-      addHistoryAndQueue(resi, type, "KELUAR", `${type} • ${courier} • 1 PCS`);
-      triggerFeedback("success", courierVoice);
-      return;
-    }
-
-    if (type === "DUPLIKAT") {
-      lamp.className = "w-2.5 h-2.5 rounded-full bg-amber-500 flex-shrink-0";
-      statusText.textContent = "Resi duplikat sudah pernah discan";
-      showDetailCard("kirimDetailCard", "border-amber-500", "<span class='text-amber-700'>RESI DUPLIKAT</span>", "SPXID06417699350B", "Sudah tercatat keluar sebelumnya", "Tidak ditambah ke antrean");
-      triggerFeedback("duplicate", "Resi duplikat, sudah pernah discan");
-    } else if (type === "BATAL") {
-      lamp.className = "w-2.5 h-2.5 rounded-full bg-red-600 flex-shrink-0";
-      statusText.textContent = "PERINGATAN: RESI BATAL!";
-      showDetailCard("kirimDetailCard", "border-red-600", "<span class='text-red-700'>⛔ PERINGATAN MERAH • RESI BATAL</span>", "TTK99201840099ID", "JANGAN DISERAHKAN KE KURIR!", "Pisahkan ke rak paket batal");
-      showToast("PERINGATAN: Resi ini BATAL!", "#b91c1c");
-      triggerFeedback("batal", "Peringatan, resi batal, jangan dikirim");
-    } else if (type === "MULTIPCS") {
-      lamp.className = "w-2.5 h-2.5 rounded-full bg-purple-600 flex-shrink-0";
-      statusText.textContent = "Multi PCS: 3 item dalam 1 resi";
-      showDetailCard("kirimDetailCard", "border-purple-600", "<span class='text-purple-700'>MULTI PCS • 3 PCS</span>", "SPXID06417699110C", "Cek jumlah barang sebelum serah terima", "Masuk antrean offline lokal");
-      addHistoryAndQueue("SPXID06417699110C", "SHOPEE", "KELUAR", "Multi PCS • 3 PCS");
-      triggerFeedback("multipcs", "Perhatian, multi pcs, cek tiga barang");
-    } else if (type === "ERROR") {
-      lamp.className = "w-2.5 h-2.5 rounded-full bg-slate-500 flex-shrink-0";
-      statusText.textContent = "Resi tidak dikenal / format asing";
-      showDetailCard("kirimDetailCard", "border-slate-500", "<span class='text-slate-700'>RESI TIDAK DIKENAL / ERROR</span>", "UNKNOWN-99812", "Tidak ditemukan di cache paket", "Periksa ulang label resi");
-      triggerFeedback("error", "Resi tidak dikenal");
-    }
-  }
-
-  function simulateRetur(kind) {
-    const statusText = document.getElementById("returStatusText");
-    if (kind === "GAGAL") {
-      statusText.textContent = "RTS Kembali: Cek fisik paket";
-      showDetailCard("returDetailCard", "border-red-500", "<span class='text-red-700'>GAGAL / RTS KEMBALI</span>", "SPXID0641770012B", "Gagal kirim • 1 PCS", "Wajib cek kondisi fisik");
-      addHistoryAndQueue("SPXID0641770012B", "SHOPEE", "GAGAL", "RTS kembali • cek fisik");
-      triggerFeedback("success", "Paket RTS sudah kembali, cek fisik");
-    } else if (kind === "RETUR") {
-      statusText.textContent = "Retur Pembeli: Cek fisik paket";
-      showDetailCard("returDetailCard", "border-amber-500", "<span class='text-amber-700'>RETUR PEMBELI KEMBALI</span>", "TTK99201847120ID", "Sepatu Slip On • 1 PCS", "Wajib cek kondisi fisik");
-      addHistoryAndQueue("TTK99201847120ID", "TIKTOK", "RETUR", "Retur pembeli • cek fisik");
-      triggerFeedback("success", "Paket retur sudah kembali, cek fisik");
-    } else {
-      statusText.textContent = "Batal Belum Kembali: Cek fisik";
-      showDetailCard("returDetailCard", "border-purple-600", "<span class='text-purple-700'>BATAL KEMBALI</span>", "LXAD-8832109901", "Paket dibatalkan • 1 PCS", "Konfirmasi fisik ke sistem");
-      addHistoryAndQueue("LXAD-8832109901", "LAZADA", "BATAL", "Batal kembali • cek fisik");
-      triggerFeedback("batal", "Paket batal sudah kembali, cek fisik");
-    }
-  }
-
-  function setDashFilter(ch) {
-    dashChannelFilter = ch;
-    document.querySelectorAll(".dash-ch-btn").forEach((b) => {
-      const act = b.dataset.ch === ch;
-      b.className = act
-        ? "dash-ch-btn py-1.5 rounded-lg bg-[#17388a] text-white text-[9.5px] font-black border border-[#17388a]"
-        : "dash-ch-btn py-1.5 rounded-lg bg-white text-[#334155] text-[9.5px] font-black border border-slate-200";
+      return true;
     });
-    renderDashboard();
   }
 
-  function updateHeaderQueueBadge() {
-    const badge = document.getElementById("queueBadgeHeader");
-    const n = DB.queue.length;
-    badge.textContent = n;
-    badge.classList.toggle("hidden", n === 0);
-  }
+  function render() {
+    const buckets = buildAllBuckets();
+    const allItems = Object.values(buckets).flat();
 
-  function renderDashboard() {
-    document.getElementById("statSiap").textContent = DB.stats.siap;
-    document.getElementById("statKeluar").textContent = DB.stats.keluar;
-    document.getElementById("statBatal").textContent = DB.stats.batal;
-    document.getElementById("statRetur").textContent = DB.stats.retur;
-    document.getElementById("statGagal").textContent = DB.stats.gagal;
-    document.getElementById("queueSummaryText").textContent = `${DB.queue.length} resi menunggu sinkronisasi`;
-    updateHeaderQueueBadge();
+    // Populate dropdown toko
+    const tokoSet = new Set();
+    allItems.forEach((x) => { if (x.toko) tokoSet.add(x.toko); });
+    const tokoList = Array.from(tokoSet).sort();
+    const prevToko = activeToko;
+    $("filterToko").innerHTML = `<option value="ALL">SEMUA TOKO</option>` + tokoList.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+    $("filterToko").value = tokoList.includes(prevToko) ? prevToko : "ALL";
+    activeToko = $("filterToko").value;
 
-    const list = DB.history.filter((h) => dashChannelFilter === "ALL" || h.ch === dashChannelFilter);
-    document.getElementById("dashCountLabel").textContent = `${list.length} resi`;
-    const container = document.getElementById("historyList");
-    if (!list.length) {
-      container.innerHTML = `<div class="p-4 text-center text-[10px] text-slate-400 bg-white rounded-xl border border-slate-200">Belum ada riwayat scan untuk channel ini.</div>`;
-      return;
+    const baseFiltered = applyFilters(allItems, true);
+    $("cntAll").textContent = baseFiltered.length;
+    $("cntTikTok").textContent = baseFiltered.filter((x) => x.channel === "TIKTOK").length;
+    $("cntSpx").textContent = baseFiltered.filter((x) => x.channel === "SPX").length;
+    $("cntLazada").textContent = baseFiltered.filter((x) => x.channel === "LAZADA").length;
+
+    const counts = {};
+    Object.keys(buckets).forEach((k) => { counts[k] = applyFilters(buckets[k], false).length; });
+    $("nBelumDicetak").textContent = counts.BELUM_DICETAK;
+    $("nSiapKirim").textContent = counts.SIAP_KIRIM;
+    $("nKeluar").textContent = counts.KELUAR;
+    $("nTransit").textContent = counts.TRANSIT;
+    $("nTerkirim").textContent = counts.TERKIRIM;
+    $("nSelesai").textContent = counts.SELESAI;
+    $("nBatal").textContent = counts.BATAL;
+    $("nGagal").textContent = counts.GAGAL;
+    $("nRetur").textContent = counts.RETUR;
+
+    document.querySelectorAll(".pf-btn").forEach((b) => b.classList.toggle("active", b.dataset.pf === activePlatform));
+    document.querySelectorAll(".fk-btn").forEach((b) => b.classList.toggle("active", b.dataset.fk === activeFisik));
+    document.querySelectorAll(".st-card").forEach((c) => c.classList.toggle("active", c.dataset.st === activeStatus));
+    $("filterFisik").value = activeFisik;
+
+    const stMeta = STATUS_META[activeStatus] || { label: activeStatus };
+    let list = applyFilters(buckets[activeStatus] || [], false);
+    if (queryText) {
+      const q = queryText.toLowerCase();
+      list = list.filter((it) => [it.resi, it.orderId, it.sku, it.warna, it.size, it.toko, it.ekspedisi, it.ket].some((v) => String(v || "").toLowerCase().includes(q)));
     }
 
-    const stCls = (s) => s === "KELUAR" ? "bg-green-100 text-green-800"
-      : s === "RETUR" ? "bg-amber-100 text-amber-800"
-      : s === "GAGAL" ? "bg-red-100 text-red-700"
-      : "bg-purple-100 text-purple-800";
+    $("pfSummary").textContent = `${activeToko === "ALL" ? "Semua Toko" : activeToko} • ${activePlatform}`;
+    $("panelTitle").textContent = `${stMeta.label} (${list.length})`;
+    window._lastDashboardRows = list;
 
-    container.innerHTML = list.slice(0, 12).map((h) => `
-      <div class="p-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-black text-[#0f172a] truncate">${h.resi}</span>
-          <span class="px-1.5 py-0.5 rounded-full text-[8px] font-black ${stCls(h.status)}">${h.ch} • ${h.status}</span>
-        </div>
-        <div class="flex items-center justify-between text-[9.5px] text-[#64748b] mt-1">
-          <span>${h.note}</span>
-          <span class="font-semibold">${h.time}</span>
-        </div>
-      </div>
-    `).join("");
+    if (!list.length) {
+      $("rowsList").innerHTML = `<div class="empty">Tidak ada data untuk filter ini.</div>`;
+    } else {
+      $("rowsList").innerHTML = list.map((it) => {
+        const barang = [it.sku, [it.warna, it.size].filter(Boolean).join(" / ")].filter(Boolean).join(" • ") || "Tanpa detail SKU";
+        let fisikBadge = "";
+        if (it.fisikCode === "SUDAH_KEMBALI") fisikBadge = `<span class="badge badge-sudah">SUDAH KEMBALI</span>`;
+        else if (it.fisikCode === "BELUM_KEMBALI") fisikBadge = `<span class="badge badge-belum">BELUM KEMBALI</span>`;
+        else if (it.fisikCode === "STRIP") fisikBadge = `<span class="badge badge-strip">-</span>`;
+
+        const tglHtml = it.ymd ? esc(it.ymd.raw) : `<span class="tgl-kosong">TGL KOSONG</span>`;
+        return `
+          <div class="row-card">
+            <div class="row-top">
+              <div class="row-resi">${esc(it.resi || it.orderId || "-")}</div>
+              <div style="display:flex;gap:4px;align-items:center">
+                ${fisikBadge}
+                <span class="badge">${esc(it.channel)} • ${it.qty}</span>
+              </div>
+            </div>
+            <div class="row-prod">${esc(barang)}</div>
+            <div class="row-sub">${esc(it.toko)} • ${esc(it.ekspedisi || "-")} • ${tglHtml}${it.ket ? " • " + esc(it.ket) : ""}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const w = S.cache && S.cache.waktu ? new Date(S.cache.waktu).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "-";
+    const ant = (S.antrean || []).length;
+    $("syncInfo").textContent = `Offline • Update: ${w}${ant ? " • Antrean: " + ant : ""}`;
   }
 
-  function renderSettings() {
-    document.getElementById("cfgUrl").value = SETTINGS.url || "";
-    document.getElementById("cfgKey").value = SETTINGS.apiKey || "";
-    document.getElementById("cfgDevice").value = SETTINGS.deviceName || "HP-PACKING";
-    document.getElementById("fltTikTok").checked = Boolean(SETTINGS.filters.TIKTOK);
-    document.getElementById("fltShopee").checked = Boolean(SETTINGS.filters.SHOPEE);
-    document.getElementById("fltLazada").checked = Boolean(SETTINGS.filters.LAZADA);
-    document.getElementById("cfgRobotGlobal").checked = Boolean(SETTINGS.robotGlobal);
-    document.getElementById("cfgVolume").value = SETTINGS.volume;
-    document.getElementById("volLabel").textContent = SETTINGS.volume + "%";
+  async function syncData() {
+    const url = String((S.cfg && S.cfg.url) || "").trim();
+    if (!url.includes("/exec")) {
+      $("syncInfo").textContent = "Atur URL /exec di SET";
+      return;
+    }
+    $("syncInfo").textContent = "Memperbarui data...";
+    try {
+      const r = await fetch(url, {
+        method: "POST", mode: "cors", redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ kunci: (S.cfg && S.cfg.kunci) || "", aksi: "ambil_scanner", hari: 30, semua: true })
+      });
+      const j = JSON.parse(await r.text());
+      if (j && j.status !== "error") {
+        S.cache = SRFLogic.mergeCache(S.cache, j);
+        simpan(); render();
+        showToast("Database offline diperbarui");
+      } else {
+        $("syncInfo").textContent = "Gagal sync: " + ((j && j.message) || "error");
+      }
+    } catch (e) {
+      $("syncInfo").textContent = "Mode Offline (gagal tarik data)";
+    }
+  }
 
-    const matrixEl = document.getElementById("notifMatrixContainer");
-    matrixEl.innerHTML = CONDITIONS.map((c) => {
-      const m = SETTINGS.matrix[c.id] || { bunyi: true, getar: true, robot: true };
-      return `
-        <div class="grid grid-cols-12 items-center py-2 text-center">
-          <div class="col-span-6 text-left text-[10px] font-bold text-[#1e293b] pr-1">${c.label}</div>
-          <div class="col-span-2 flex justify-center"><span class="sw-wrap"><input type="checkbox" ${m.bunyi ? "checked" : ""} onchange="toggleMatrix('${c.id}','bunyi',this.checked)"><span class="sw-slider"></span></span></div>
-          <div class="col-span-2 flex justify-center"><span class="sw-wrap"><input type="checkbox" ${m.getar ? "checked" : ""} onchange="toggleMatrix('${c.id}','getar',this.checked)"><span class="sw-slider"></span></span></div>
-          <div class="col-span-2 flex justify-center"><span class="sw-wrap"><input type="checkbox" ${m.robot ? "checked" : ""} onchange="toggleMatrix('${c.id}','robot',this.checked)"><span class="sw-slider"></span></span></div>
-        </div>
-      `;
+  function renderExpSettings() {
+    const list = CFG.DAFTAR_EKSPEDISI || [];
+    const map = S.cfg.ekspedisiAktif || {};
+    $("expGrid").innerHTML = list.map((it) => {
+      const checked = Object.prototype.hasOwnProperty.call(map, it.id) ? Boolean(map[it.id]) : true;
+      return `<label class="exp-item"><input type="checkbox" data-exp="${esc(it.id)}" ${checked ? "checked" : ""}><span>${esc(it.label)}</span></label>`;
     }).join("");
   }
 
-  function toggleMatrix(condId, key, val) {
-    SETTINGS.matrix[condId] = SETTINGS.matrix[condId] || { bunyi: true, getar: true, robot: true };
-    SETTINGS.matrix[condId][key] = val;
-    saveSettings();
-  }
+  $("btnTheme").onclick = () => {
+    S.cfg.theme = S.cfg.theme === "light" ? "dark" : "light";
+    SRFLogic.terapkanTema(S.cfg.theme);
+    simpan();
+  };
+  $("btnSet").onclick = () => {
+    $("cfgUrl").value = S.cfg.url || "";
+    $("cfgPerangkat").value = S.cfg.perangkat || "HP-PACKING";
+    $("cfgTheme").value = S.cfg.theme || "dark";
+    $("cfgSoundMode").value = S.cfg.soundMode || "pro";
+    renderExpSettings();
+    $("settingModal").classList.add("open");
+  };
+  $("btnCloseSet").onclick = () => $("settingModal").classList.remove("open");
+  $("btnTestBeep").onclick = () => SRFLogic.bunyiNative("ok", $("cfgSoundMode").value, [[2200, 0.1]]);
+  $("btnPickTone").onclick = () => {
+    if (window.SRFNative && window.SRFNative.pickRingtone) window.SRFNative.pickRingtone("ok");
+    else showToast("Hanya tersedia di dalam APK");
+  };
+  $("btnSimpanCfg").onclick = () => {
+    S.cfg.url = ($("cfgUrl").value || "").trim();
+    S.cfg.perangkat = ($("cfgPerangkat").value || "").trim() || "HP-PACKING";
+    S.cfg.theme = $("cfgTheme").value || "dark";
+    S.cfg.soundMode = $("cfgSoundMode").value || "pro";
+    S.cfg.ekspedisiAktif = {};
+    document.querySelectorAll("[data-exp]").forEach((cb) => { S.cfg.ekspedisiAktif[cb.dataset.exp] = cb.checked; });
+    SRFLogic.terapkanTema(S.cfg.theme);
+    simpan();
+    $("settingModal").classList.remove("open");
+    render();
+    showToast("Pengaturan disimpan");
+  };
 
-  function askFilterChange(mp, checkboxEl) {
-    const newVal = checkboxEl.checked;
-    // Tahan perubahan sampai dikonfirmasi
-    checkboxEl.checked = !newVal;
-    pendingFilterChange = { mp, newVal, checkboxEl };
-    document.getElementById("confirmModalText").textContent =
-      `Yakin ingin ${newVal ? "MENGAKTIFKAN" : "MENONAKTIFKAN"} filter marketplace ${mp} untuk Scan Kirim?`;
-    document.getElementById("confirmModal").classList.remove("hidden");
-  }
+  $("filterToko").onchange = (e) => { activeToko = e.target.value; render(); };
+  $("filterFisik").onchange = (e) => { activeFisik = e.target.value; render(); };
+  $("filterTgl").oninput = render;
+  $("filterBln").onchange = render;
+  $("filterThn").oninput = render;
+  document.querySelectorAll(".pf-btn").forEach((btn) => { btn.onclick = () => { activePlatform = btn.dataset.pf; render(); }; });
+  document.querySelectorAll(".fk-btn").forEach((btn) => { btn.onclick = () => { activeFisik = btn.dataset.fk; render(); }; });
+  document.querySelectorAll(".st-card").forEach((card) => { card.onclick = () => { activeStatus = card.dataset.st; render(); }; });
+  $("searchBox").oninput = (e) => { queryText = e.target.value.trim(); render(); };
+  $("btnSalinResi").onclick = async () => {
+    const list = (window._lastDashboardRows || []).map((x) => x.resi || x.orderId).filter(Boolean);
+    if (!list.length) return showToast("Tidak ada resi");
+    try { await navigator.clipboard.writeText(list.join("\n")); showToast(`${list.length} resi disalin`); } catch (e) { showToast("Gagal menyalin"); }
+  };
+  $("btnSync").onclick = syncData;
 
-  function cancelFilterChange() {
-    pendingFilterChange = null;
-    document.getElementById("confirmModal").classList.add("hidden");
-  }
-
-  function confirmFilterChange() {
-    if (pendingFilterChange) {
-      SETTINGS.filters[pendingFilterChange.mp] = pendingFilterChange.newVal;
-      pendingFilterChange.checkboxEl.checked = pendingFilterChange.newVal;
-      saveSettings();
-      updateActiveMpBanner();
-      showToast(`Filter ${pendingFilterChange.mp}: ${pendingFilterChange.newVal ? "ON" : "OFF"}`, "#16a34a");
-    }
-    pendingFilterChange = null;
-    document.getElementById("confirmModal").classList.add("hidden");
-  }
-
-  function updateRobotGlobal() {
-    SETTINGS.robotGlobal = document.getElementById("cfgRobotGlobal").checked;
-    saveSettings();
-  }
-
-  function updateVolume(v) {
-    SETTINGS.volume = Number(v);
-    document.getElementById("volLabel").textContent = v + "%";
-    saveSettings();
-  }
-
-  function testVoice() {
-    triggerFeedback("success", "Tes suara SRF Scanner Pro berhasil");
-    showToast("Memutar tes bunyi & robot bicara", "#2563eb");
-  }
-
-  function saveAndTestServer() {
-    SETTINGS.url = document.getElementById("cfgUrl").value.trim();
-    SETTINGS.apiKey = document.getElementById("cfgKey").value.trim();
-    SETTINGS.deviceName = document.getElementById("cfgDevice").value.trim() || "HP-PACKING";
-    saveSettings();
-    animateProgress();
-    if (!SETTINGS.url.includes("/exec")) {
-      showToast("URL disimpan (peringatan: belum /exec)", "#d97706");
-    } else {
-      showToast("Tersimpan & simulasi koneksi OK", "#16a34a");
-    }
-  }
-
-  function syncAllData() {
-    animateProgress();
-    const sent = DB.queue.length;
-    DB.queue = [];
-    saveDB();
-    renderDashboard();
-    showToast(sent ? `${sent} resi antrean terkirim` : "Data dashboard tersinkron", "#16a34a");
-  }
-
-  function clearOperationalData() {
-    DB.queue = [];
-    DB.history = [];
-    saveDB();
-    renderDashboard();
-    showToast("Antrean & riwayat dibersihkan (pengaturan aman)", "#2563eb");
-  }
-
-  function updateClock() {
-    document.getElementById("clockText").textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-  }
-  updateClock();
-  setInterval(updateClock, 30000);
-  renderDashboard();
-  updateActiveMpBanner();
+  render();
+  syncData();
+})();
 </script>
 </body>
 </html>

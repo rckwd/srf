@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SRFScannerPro"
+rootProject.name = "SRF-V4-Scanner"
 include(":app")
